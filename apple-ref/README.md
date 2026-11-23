@@ -30,7 +30,7 @@ From the iPhone User Guide, iOS 27 edition (support.apple.com/guide/iphone). 490
 
 | File | Source | What it shows |
 |---|---|---|
-| photos-library-grid_light(_b) | WWDC26 "Design intuitive search experiences" @02:21, @02:27 | Photos Library in iOS 27: 4-column square grid with hairline gaps, search field under the large title. |
+| generic-library-search-demo_NOT-photos(_b) | WWDC26 "Design intuitive search experiences" @02:21, @02:27 | **Not the Photos app.** A generic "Library" demo showing where a search field sits under a large title (back button, 4 columns). Use it only for search-field placement. For the real Photos grid, use user-guide/screens/01 and 02 (3 columns). |
 | photos-search-tokens-bottom-bar | same talk @14:20 | Search tokens "Joshua Tree" + "2021" in a bottom glass bar over a 3-column grid. **This is the model for combined filters.** |
 | photos-viewer-toolbar-groups / -zoom | WWDC25 "Get to know the new design system" @06:39, @06:34 | Viewer toolbar as glass groups: Share, then Favourite · Adjust · Info, then Delete. |
 | search-tab-browse | WWDC26 search talk @00:25 | Search tab as a browse page. |
