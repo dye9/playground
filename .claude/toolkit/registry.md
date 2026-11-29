@@ -1,0 +1,21 @@
+# Toolkit registry
+
+The ledger of every tool, skill, repo or tip evaluated by `tool-scout`, and the input to
+`/toolkit-audit`. Nothing here is loaded into context unless a skill reads it.
+
+## User profile (used to score Fit)
+- Work: creative work: websites, UI/UX design, visual/brand assets.
+- Priorities: keep Claude lean (low always-on tokens), only install what earns its place,
+  automate the "should I use this?" question for tools seen on social media.
+- Environment: Claude Code cloud sessions on `dye9/playground` (container is ephemeral; persist
+  by committing). Many connectors are already attached (Figma, Canva, Adobe, Vercel, Lovable, v0,
+  Krea, ElevenLabs, Firecrawl, Composio, Notion, Google Workspace, GitHub…).
+
+Last audit: never
+
+## Entries
+| date | tool | source | verdict | ROI | tier / location | note |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | ln + vpype (3D → SVG line art) | IG @index.opensource | Install | 17/25 | C+D · `.claude/skills/line-art` | Hero art, generative backgrounds, draw-on animations. Tools lazy-install on first use. |
+| 2026-11-29 | tool-scout | built in-house | Install | — | C · `.claude/skills/tool-scout` | Evaluates links from the feed. |
+| 2026-11-29 | toolkit-audit | built in-house | Install | — | B · `.claude/skills/toolkit-audit` | Manual-only (`/toolkit-audit`), 0 tokens until used. |

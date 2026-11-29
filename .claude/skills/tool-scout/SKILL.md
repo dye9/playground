@@ -1,0 +1,85 @@
+---
+name: tool-scout
+description: Evaluate a tool, GitHub repo, skill, MCP/plugin or Claude tip from a reel/TikTok/post/link. Research it, give an ROI verdict, install token-efficiently if worth it. Use when the user shares such a link or asks "should I use this?"
+argument-hint: "<reel/TikTok/repo URL or tool name>"
+---
+
+# Tool scout: is this worth it?
+
+Goal: a fast, honest verdict. Most feed tools are **Skip** or **Bookmark**. Saying no is the main
+value of this skill. Hype isn't evidence; the primary source is.
+
+Before scoring, read `.claude/toolkit/registry.md` to get the user's profile (what they actually
+work on) and to see whether the tool was already evaluated. If it was, just update that entry.
+
+## 1. Intake: what is the post actually claiming?
+Try these in order and stop as soon as you know the tool and the claim:
+1. **Caption + links:** `firecrawl_scrape` the post URL (markdown). Creators usually name the
+   tool and link the repo here.
+2. **Spoken transcript** (when the caption is vague): Firecrawl `alexandria_library_read`
+   - IG/TikTok: `{"provider":"influencers-club","capability":"content/details","options":{"platform":"instagram|tiktok","content_type":"transcript","post_id":"<IG shortcode | TikTok numeric id>"}}`.
+     Use `content_type:"comments"` when the post says "link in comments".
+   - YouTube: `{"provider":"youtube-com","capability":"videos/video_transcript","options":{"url":"<url>"}}`.
+   - These calls are free when nothing comes back. A no-speech result usually means a music-only
+     video, so rely on the caption.
+3. **Visuals:** if the key info is only on screen, ask the user for a screenshot. Don't guess.
+State plainly what you got from the post (caption / transcript / screenshots) and what you couldn't access.
+
+## 2. Research the primary source (keep it quick)
+- **Repo:** what it really does vs. the claim, stars, last commit, open issues, license,
+  maintainer, install method. Read the README and any install script or `SKILL.md`/plugin manifest.
+- **Already covered?** This is the most common reason to say no. Check, in order: native Claude
+  ability, the user's connected MCP tools (the deferred tool list in this session), existing
+  `.claude/skills/`, plugin/skill marketplaces (`SearchPlugins`, `SearchSkills`).
+- **Safety:** what the install runs, network calls, telemetry, credentials it wants, permissions
+  it requests (MCP servers and hooks run code with your access). Unmaintained, very new, or
+  "paste this curl | bash" = red flags.
+- **"Token-saving" / prompt hacks:** check whether the claim is real for current Claude. Common myths:
+  giant CLAUDE.md rule lists, "always think step by step" prompts, 100-skill mega-packs, persona
+  prompts. These usually *add* always-on tokens and hurt performance.
+
+## 3. Score ROI (1–5 each; be blunt)
+| factor | question |
+|---|---|
+| Fit | Does it serve the user's actual work (see registry profile)? |
+| Frequency | How often would it realistically be used? |
+| Delta | How much better than Claude + existing tools alone? |
+| Token cost | Always-on context cost (5 = zero until used, 1 = loaded every turn) |
+| Risk & upkeep | Security, maintenance, breakage (5 = safe, stable) |
+
+**Verdict:**
+- **Install**: high Delta and real Frequency, at a low cost tier.
+- **Bookmark**: good but no current use; log it and revisit when a project needs it.
+- **Try once**: use it ad hoc for one task without installing anything.
+- **Skip**: duplicate, hype, risky or stale.
+
+## 4. Report (short)
+```
+**<Tool>**: <verdict> · ROI <sum>/25
+What it is: one line (vs. what the post claimed, if different)
+What we'd use it for: concrete uses in the user's work, or "nothing right now"
+Already covered by: … (if anything)
+Cost: token tier · setup effort · risk notes
+```
+Then add one sentence of reasoning. No long essays.
+
+## 5. Install (only if the verdict is Install), using the cheapest tier that works
+| tier | always-on cost | when |
+|---|---|---|
+| A. Registry entry only | 0 | Bookmark / Try once |
+| B. Manual-only skill (`disable-model-invocation: true`) | 0 until `/name` | niche or rare tools |
+| C. Auto skill (short description, ≤40 words) | ~40–60 tokens | things Claude should proactively reach for |
+| D. Lazy tooling: install script inside the skill, runs on first use | 0 | CLIs, libraries, repos |
+| E. MCP server / plugin | tool schemas, sometimes always loaded | only for frequent use with no CLI/API alternative |
+| F. CLAUDE.md line | every turn | only universal, short rules; almost never |
+
+Rules: keep descriptions tight and put details in the skill body or reference files, which only
+load on use. Pin versions. Never vendor a whole repo when a pinned install works. Test it once
+for real before committing. Tiers A–D can be done directly. **Ask before** E/F, anything that
+needs credentials, hooks, or permission changes, or anything flagged in Safety.
+Skills live in `.claude/skills/<name>/` in this repo (the cloud container is wiped, so they have
+to be committed). They only load in new sessions after merging to the default branch, so say so
+and offer a PR.
+
+## 6. Log it
+Add or update a row in `.claude/toolkit/registry.md` (date, source, verdict, ROI, tier/location, note).
