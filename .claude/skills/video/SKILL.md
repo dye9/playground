@@ -30,6 +30,9 @@ companies over 3 people) and over the many "video skill" packs (one stack beats 
 1. Brief: purpose, length (6s / 15s / 30s), aspect (9:16 reels, 16:9 trailers, 1:1), mood, music.
 2. Storyboard as timed scenes (`data-start`, `data-duration`); one idea per scene; type ≥ 6% of frame height for phones.
 3. Build the composition with house assets; keep motion physical (springs, ease-out; see portfolio-inspo).
+   For openers, promos, bumpers and kinetic type, borrow a direction from **Bang Motion** (bangtutorial/bang-motion,
+   MIT, HTML + GSAP: 10 style directions, 19 opener concepts, 6 explainer styles). Fetch on demand with a
+   sparse clone and read its style notes. It's the same stack, so its ideas drop into a HyperFrames composition.
 4. Preview → render → **verify**: ffprobe duration/size; grab 3–4 frames with
    `ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.png` and look at them before handing over.
 5. Quick edits without HyperFrames: plain ffmpeg (trim `-ss/-to`, concat, scale/crop to 9:16, loudness `loudnorm`).
