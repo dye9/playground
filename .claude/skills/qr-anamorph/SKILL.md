@@ -31,6 +31,20 @@ Verifier: `scripts/verify.sh` renders it headless and decodes with jsQR.
    EYE→fragment ray to the floor plane and samples the code there, so from EYE the mesh + floor
    reproduce the code exactly, and from elsewhere it reads as dazzle camouflage.
 
+## Voxel mode (in `template/photo-studio.html`, Tree): the most striking version
+Learned from louisraille.fr's seasonal QR tree (@louis_rlee reel), then improved:
+- **Real 3D volume** (overhanging canopy, trunk, grass tufts, fallen leaves) as an InstancedMesh of boxes.
+  From straight above only the **top box of each column** is visible, so that box's top face carries
+  the module color. Any shape works, overhangs included. Hidden interior voxels are culled.
+- **Orthographic code view.** Overhangs break a perspective EYE, so this mode reveals with a
+  dolly-zoom: fly up to distance 30 while narrowing the FOV to keep the framing, then swap to an
+  OrthographicCamera with the same frustum and view offset (seamless).
+- **Seasonal mosaic palette** (spring/summer/autumn/winter): each dark module gets a random hue
+  from the season's set with OKLab lightness pinned to 0.33–0.40 (finders 0.28), light modules 0.93–0.95
+  → worst case ≥7:1 (measured 7.1–7.4). The original uses lighter ochres (prettier, scans less reliably).
+- Dark ground modules become grass tufts (42%), fallen leaves (28%) or darker tiles, so the ground carries the code.
+- Skipped from the reference: ambient sound, depth-of-field blur (heavy, low value).
+
 ## Photo mode (`template/photo-studio.html`)
 The full interactive studio (also live as the artifact "Hidden Code Sculpture"): upload any picture.
 - **Relief without AI** (the artifact sandbox blocks the ~25 MB ML depth models): background = median
