@@ -11,7 +11,7 @@ The ledger of every tool, skill, repo or tip evaluated by `tool-scout`, and the 
   by committing). Many connectors are already attached (Figma, Canva, Adobe, Vercel, Lovable, v0,
   Krea, ElevenLabs, Firecrawl, Composio, Notion, Google Workspace, GitHub…).
 
-Last audit: never
+Last audit: 2026-11-30 (quick). Skills lean (~166 tok/turn). Main cost is connectors (~1,400 tool names + server instructions). Proposed: fold line-art into web-effects; connector cleanup (user action).
 
 ## Entries
 | date | tool | source | verdict | ROI | tier / location | note |
@@ -23,3 +23,4 @@ Last audit: never
 | 2026-11-30 | Keyframes (getkeyframes.com), paid AI video-editing packs | IG @speedy_devv | Skip | 9/25 | — | Creator's own paid Shopify product (prompt/agent packs for Reels/TikTok edits), not open source. Comment-bait post ("comment FOLDER", 24k comments vs 10k likes). Overlaps connectors already attached (Krea motion, Canva video, Adobe video, ElevenLabs, Higgsfield) and Claude scripting ffmpeg/Remotion. Revisit only if short-form video becomes core work. |
 | 2026-11-30 | invideo MCP (custom connector `https://mcp.invideo.io/mcp`) | IG @johnbucog (sponsored by @invideo.io) | Bookmark | 11/25 | — | Official, legit connector: Claude drives invideo's AI video editor (ads, product demos). Uses invideo account credits. Paid-campaign hype (same claim across many reels). Would be yet another video connector next to Canva, Adobe, Krea, Higgsfield and ElevenLabs, so more tool clutter. Add only when a real client video project needs it, and compare with Canva/Adobe first. |
 | 2026-11-30 | 4 design repos: React Three Fiber, liquid-glass-js, ShaderGradient, liquid-logo | IG @cindiezhu | Install (as catalog) | 19/25 | C · `.claude/skills/web-effects` | One catalog skill instead of 4. Swapped liquid-logo (demo app, no license) for its engine Paper Shaders (Apache-2.0, very active, 30+ effects incl. LiquidMetal, FlutedGlass, MeshGradient). Skipped liquid-glass-js (stale since 2025); use CSS instead. Tested: 3 Paper components render in Chromium with no errors. Future effects libraries get added to this catalog. |
+| 2026-11-30 | MRKD tools (markdo27.github.io), 22 free browser type/print tools by Mark Do | IG @mala_studio_group | Bookmark (manual use) | 15/25 | A · registry only | Name only in comments. GUI tools for a human, so nothing for Claude to install. Useful by hand: grid/liquid/dot font builders (export OTF), SVG pattern gen, font converter, free HTML→Figma plugin. **Commercial/client use needs written permission** (dtc email on site); free for personal work. No repo licenses. |

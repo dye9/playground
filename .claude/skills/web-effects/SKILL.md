@@ -17,6 +17,9 @@ Add to this list when tool-scout approves a new effects library, instead of crea
 | Generative line drawings / draw-on SVG | **line-art** skill | ln + vpype | MIT | Static SVG output: lightest of all, no JS runtime. |
 | Apple-style "liquid glass" UI | CSS first | `backdrop-filter: blur() saturate()` + SVG `feDisplacementMap` | — | Skip `liquid-glass-js` (stale since mid-2025). The SVG displacement only renders in Chromium, so give Safari/Firefox a frosted-blur fallback. For a glass *visual* (not UI chrome), use Paper's `FlutedGlass`/`LensDistortion`. |
 
+**Inspiration:** for portfolio or personal sites, read `reference/portfolio-inspo.md` (teardowns of
+award-level playful portfolios: object-metaphor heroes, physical motion, textures, playful CTAs).
+
 ## Rules for shipping
 - **One shader per view.** WebGL contexts are limited (~16) and each costs GPU/battery.
 - **Fallbacks:** render a static image or CSS gradient first, then mount the shader client-side
