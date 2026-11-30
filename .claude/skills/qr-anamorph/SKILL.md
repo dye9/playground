@@ -1,0 +1,54 @@
+---
+name: qr-anamorph
+description: Build a 3D sculpture (any shape or model) that is a scannable QR code from one exact viewpoint and an ordinary object from every other angle. three.js, web-ready, decoder-verified.
+disable-model-invocation: true
+argument-hint: "[url to encode] [shape: tree|dome|wave|model.glb] [mode: pillars|wrap]"
+---
+
+# Hidden-code sculpture (anamorphic QR)
+
+A sculpture that looks like a normal object until you look from one spot, where it resolves
+into a scannable QR code. Template: `template/index.html` (one file, three.js 0.169 + qrcode-generator 1.4.4 from jsDelivr).
+Verifier: `scripts/verify.sh` renders it headless and decodes with jsQR.
+
+## How it works (the expert version)
+1. **Separate the two jobs.** Each QR module is one column. The column **top color** encodes
+   the code; the column **height** carves the sculpture. Any shape works with any code.
+2. **Perspective-correct frusta (the key trick).** Every column is a frustum whose four side
+   faces lie on rays from the eye point `EYE = (0, eyeHeight, 0)`: top corner = base corner ×
+   `(H − h)/H`. From EYE the sides are edge-on (invisible), so the tops tile into a perfect
+   grid even with a real perspective camera. Off-axis, the columns lean slightly toward the eye,
+   which reads as a deliberate style. Plain vertical prisms only work for an orthographic camera.
+3. **The reveal shader.** Tops are unlit (lighting can't hurt contrast) and blend from a
+   sculpture-colored "disguise" to the true code by `dot(dirToCamera, dirToEye)`:
+   `smoothstep(0.90, 0.9994, a)`, starting about 25° off-axis and locking at about 2°. So the code is
+   truly hidden from the side and "develops" as you look down. Ground shadows fade out near EYE.
+4. **Scan robustness:** error correction **H** (30%), the shortest possible URL (bigger modules),
+   a light quiet zone, dark modules with ≥7:1 contrast against light ones.
+5. **Any model → pin-art:** `shape=model` raycasts along each EYE ray into a `.glb` to get the
+   column heights, so the model becomes a pin-art version of itself with the code on top.
+6. **Wrap mode (smooth models):** projective texturing. The fragment shader extends the
+   EYE→fragment ray to the floor plane and samples the code there, so from EYE the mesh + floor
+   reproduce the code exactly, and from elsewhere it reads as dazzle camouflage.
+
+## Use
+1. Copy `template/index.html` into the project. Set `CONFIG` (or URL params: `text`, `mode`,
+   `shape`, `model`, `eye`, `h`, `dark`, `light`) and the `sides` palette to the brand.
+   - `eye` (eye height in code widths): 2–4. Lower means more dramatic lean but a tighter viewing spot.
+   - `h`: max column height (0.5–1.2). The sculpture must stay below EYE.
+   - New shape: add `name: (x, z) => 0..1` to `shapes` (x, z span −0.5..0.5).
+2. **Verify every change:** `bash .claude/skills/qr-anamorph/scripts/verify.sh <page.html> "text=…&shape=…" <outDir>`
+   must print `eyeDecoded` = the URL and `sideDecoded: null`. Look at `eye.png` and `side.png`.
+   First run installs test deps into `~/.cache/qr-anamorph`.
+3. UX: the "look from above" button flies the camera to EYE (ease-out quart); an accent frame and
+   "aligned · scan me" appear when within 3% of EYE. Phones scanning a *screen* need the code at
+   least ~3 cm across, so keep the code at ≥40% of the viewport when aligned.
+
+## Ideas that make it feel fresh
+- Brand mark as the shape (logo heightmap or `.glb`) hiding the brand's own URL.
+- Seasonal: tree (built in), snowman, gift box; a portfolio "business card" sculpture.
+- Physical version: export the column mesh to STL for 3D printing. Paint or print the tops
+  dark/light, then photograph from EYE (a real camera at the same height above the print).
+- Pair with web-effects: grain overlay, paper palette, one sculpture per view.
+
+Tested 2026-11-30: tree, dome (eye 2.2), wave and wrap (torus knot) all decode from EYE, none from the side.
