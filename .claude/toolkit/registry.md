@@ -19,3 +19,4 @@ Last audit: never
 | 2026-11-29 | ln + vpype (3D → SVG line art) | IG @index.opensource | Install | 17/25 | C+D · `.claude/skills/line-art` | Hero art, generative backgrounds, draw-on animations. Tools lazy-install on first use. |
 | 2026-11-29 | tool-scout | built in-house | Install | — | C · `.claude/skills/tool-scout` | Evaluates links from the feed. |
 | 2026-11-29 | toolkit-audit | built in-house | Install | — | B · `.claude/skills/toolkit-audit` | Manual-only (`/toolkit-audit`), 0 tokens until used. |
+| 2026-11-30 | Rune (anomalyco/rune), Rust native GPU UI framework | IG @ox8erlin | Bookmark | 12/25 | A · registry only | For native desktop/mobile apps in Rust. Pre-release (5 wks old, no releases, ~8.8k★, very active). Headless PNG self-checking is the only agent-relevant part, and Playwright already covers that for web. Nothing to install: the README says to just point the agent at the repo. Revisit only for a desktop app. |
