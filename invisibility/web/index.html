@@ -1,0 +1,535 @@
+<title>Invisibility Booth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a monitor-style stage with a narrow control rack beside it; rack drops under the stage on phones. */
+:root {
+  color-scheme: dark;
+  --bg: #0e0f14;
+  --panel: #171922;
+  --line: #2a2d3a;
+  --fg: #e9e8f0;
+  --muted: #9a9bb0;
+  --accent: #c7a6ff;
+  --accent-ink: #1a1030;
+  --warn: #ffb86b;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 26px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.stage {
+  position: relative; background: #000; border: 1px solid var(--line); border-radius: 10px;
+  min-height: 260px; display: grid; place-items: center; overflow: hidden;
+}
+.stage canvas { display: block; max-width: 100%; max-height: 72vh; height: auto; }
+.stage.drag { outline: 2px dashed var(--accent); outline-offset: -8px; }
+.badge {
+  position: absolute; left: 10px; top: 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(14,15,20,.78); color: var(--fg); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
+}
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+  background: rgba(14,15,20,.82); font-family: var(--mono); font-size: 13px; color: var(--muted);
+}
+.bar { height: 4px; width: min(280px, 70%); background: var(--line); border-radius: 2px; margin: 10px auto 0; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+.transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.transport input[type=range] { flex: 1 1 200px; min-width: 0; }
+.time { font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.rack { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 18px; }
+.group { display: grid; gap: 8px; }
+.label { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: transparent; color: var(--fg); padding: 7px 4px; border-radius: 6px; font: 500 13px var(--body); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.row { display: flex; align-items: center; gap: 10px; }
+.row output { font: 12px var(--mono); color: var(--muted); width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+input[type=color] { width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 2px; }
+.btn {
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 9px 12px;
+  font: 500 13px var(--body); cursor: pointer; text-align: center;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, .seg button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stack { display: grid; gap: 8px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0; }
+.hint b { color: var(--fg); font-weight: 600; }
+.note { color: var(--warn); font-size: 12.5px; margin: 0; }
+input[type=file] { display: none; }
+.tips { color: var(--muted); font-size: 13px; display: grid; gap: 4px; max-width: 75ch; }
+.tips p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Invisibility Booth</h1>
+    <p>Drop in a photo or video of a person. An AI model finds the person on your device, then replaces them with the background behind them.</p>
+  </header>
+
+  <div class="main">
+    <section class="stack">
+      <div class="stage" id="stage">
+        <canvas id="view" width="640" height="360" aria-label="Effect preview"></canvas>
+        <span class="badge" id="badge">Loading</span>
+        <div class="overlay" id="overlay"><div><span id="status">Loading the AI model (25 MB, first time only)&hellip;</span><div class="bar"><i id="prog"></i></div></div></div>
+      </div>
+      <div class="transport" id="transport" hidden>
+        <button class="btn" id="play">Pause</button>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in video">
+        <span class="time" id="time">0:00 / 0:00</span>
+      </div>
+      <div class="tips">
+        <p><b>For a clean disappearance:</b> keep the camera still, and give it a moment where the person is out of shot. Scrub to that moment and press <b>Use this frame as background</b>.</p>
+        <p>Without that, the booth learns the background as the person moves around, and borrows pixels from beside them for anything it hasn't seen yet.</p>
+      </div>
+    </section>
+
+    <aside class="rack">
+      <div class="stack">
+        <label class="btn primary" for="file">Open photo or video</label>
+        <input type="file" id="file" accept="image/*,video/*">
+        <p class="hint">Or drag a file onto the preview. Nothing is uploaded; it all runs in your browser.</p>
+      </div>
+
+      <div class="group">
+        <span class="label">What disappears</span>
+        <div class="seg" data-key="target">
+          <button aria-pressed="true" data-v="body">Whole body</button>
+          <button aria-pressed="false" data-v="clothes">Clothes</button>
+          <button aria-pressed="false" data-v="color">One colour</button>
+        </div>
+        <div class="row" id="colorRow" hidden>
+          <input type="color" id="color" value="#2fa84f" aria-label="Colour to hide">
+          <input type="range" id="tol" min="4" max="40" value="14" aria-label="Colour range">
+          <output id="tolOut">14</output>
+        </div>
+        <p class="hint" id="targetHint">The whole person vanishes.</p>
+      </div>
+
+      <div class="group">
+        <span class="label">Look</span>
+        <div class="seg" data-key="look">
+          <button aria-pressed="true" data-v="invisible">Invisible</button>
+          <button aria-pressed="false" data-v="rainbow">Rainbow</button>
+        </div>
+        <div class="stack">
+          <div class="row"><label class="label" for="crt" style="width:64px">CRT</label><input type="range" id="crt" min="0" max="100" value="55"><output id="crtOut">55</output></div>
+          <div class="row"><label class="label" for="wob" style="width:64px">Wobble</label><input type="range" id="wob" min="0" max="100" value="25"><output id="wobOut">25</output></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">Background</span>
+        <button class="btn" id="grab">Use this frame as background</button>
+        <label class="btn" for="plateFile">Load empty-background photo</label>
+        <input type="file" id="plateFile" accept="image/*">
+        <button class="btn" id="resetBg">Reset background</button>
+        <p class="hint" id="bgState">Learning the background automatically.</p>
+      </div>
+
+      <div class="group">
+        <span class="label">Save</span>
+        <button class="btn primary" id="save" disabled>Save PNG</button>
+        <p class="hint" id="saveHint">Video saves as an MP4 at 30 fps (no sound).</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const view = $("view"), vctx = view.getContext("2d", { willReadFrequently: true });
+const work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
+
+const S = {
+  target: "body", look: "invisible", crt: 0.55, wob: 0.25, tol: 14, color: [47, 168, 79],
+  session: null, rec: null, W: 0, H: 0, kind: null, img: null, video: null,
+  plate: null, seen: null, fixed: false, busy: false, exporting: false, t0: performance.now(),
+  downloads: null,
+};
+
+/* ------------------------------ model ------------------------------ */
+async function loadModel() {
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.simd = true;
+  ort.env.wasm.wasmPaths = new URL("./", location.href).href;
+  const res = await fetch("rvm-model.wasm");
+  if (!res.ok) throw new Error("model " + res.status);
+  const total = +res.headers.get("content-length") || 14975696;
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    chunks.push(value); got += value.length; $("prog").style.width = Math.min(100, got / total * 100) + "%";
+  }
+  const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+  $("status").textContent = "Starting the model\u2026";
+  S.session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+}
+function resetRec() {
+  const z = () => new ort.Tensor("float32", new Float32Array(1), [1, 1, 1, 1]);
+  S.rec = [z(), z(), z(), z()];
+}
+async function matte(px, W, H, still) {
+  const n = W * H, src = new Float32Array(3 * n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { src[i] = px[j] / 255; src[n + i] = px[j + 1] / 255; src[2 * n + i] = px[j + 2] / 255; }
+  const ratio = Math.min(1, (still ? 384 : 256) / Math.min(W, H));
+  const feeds = {
+    src: new ort.Tensor("float32", src, [1, 3, H, W]),
+    r1i: S.rec[0], r2i: S.rec[1], r3i: S.rec[2], r4i: S.rec[3],
+    downsample_ratio: new ort.Tensor("float32", new Float32Array([ratio]), [1]),
+  };
+  const out = await S.session.run(feeds);
+  S.rec = [out.r1o, out.r2o, out.r3o, out.r4o];
+  return out.pha.data;
+}
+
+/* ------------------------------ helpers ------------------------------ */
+function boxBlur(a, W, H, r) {
+  if (r < 1) return Float32Array.from(a);
+  const tmp = new Float32Array(W * H), out = new Float32Array(W * H), k = 1 / (2 * r + 1);
+  for (let y = 0; y < H; y++) {
+    const row = y * W; let s = 0;
+    for (let x = -r; x <= r; x++) s += a[row + Math.min(W - 1, Math.max(0, x))];
+    for (let x = 0; x < W; x++) {
+      tmp[row + x] = s * k;
+      s += a[row + Math.min(W - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+    }
+  }
+  for (let x = 0; x < W; x++) {
+    let s = 0;
+    for (let y = -r; y <= r; y++) s += tmp[Math.min(H - 1, Math.max(0, y)) * W + x];
+    for (let y = 0; y < H; y++) {
+      out[y * W + x] = s * k;
+      s += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x];
+    }
+  }
+  return out;
+}
+function skin(px, n) {
+  const m = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = px[j], g = px[j + 1], b = px[j + 2];
+    const cr = 128 + 0.5 * r - 0.4187 * g - 0.0813 * b, cb = 128 - 0.1687 * r - 0.3313 * g + 0.5 * b;
+    m[i] = cr >= 135 && cr <= 178 && cb >= 80 && cb <= 130 ? 1 : 0;
+  }
+  return m;
+}
+function hsv(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx / 255];
+}
+function colorMask(px, n) {
+  const [h0, s0, v0] = hsv(...S.color), tol = S.tol * 2, m = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const [h, s, v] = hsv(px[j], px[j + 1], px[j + 2]);
+    if (s0 < 0.2) m[i] = Math.abs(v - v0) < tol / 180 && s < 0.28 ? 1 : 0;
+    else { let dh = Math.abs(h - h0); dh = Math.min(dh, 360 - dh); m[i] = dh < tol && s > 0.24 && v > 0.14 ? 1 : 0; }
+  }
+  return m;
+}
+function hexToRgb(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+
+/* ------------------------------ effect ------------------------------ */
+async function processFrame(px, t, still) {
+  const W = S.W, H = S.H, n = W * H, md = Math.max(W, H), u = Math.max(1, md / 640);
+  let person = null, hide;
+  if (S.target !== "color") {
+    person = await matte(px, W, H, still);
+    if (still) { await matte(px, W, H, true); person = await matte(px, W, H, true); }
+  }
+  if (S.target === "body") hide = person;
+  else if (S.target === "clothes") {
+    const sk = boxBlur(boxBlur(skin(px, n), W, H, 2), W, H, 1);
+    hide = new Float32Array(n); for (let i = 0; i < n; i++) hide[i] = person[i] * (1 - Math.min(1, sk[i] * 1.4));
+  } else hide = boxBlur(colorMask(px, n), W, H, 2);
+  const occ = person ? Float32Array.from(person, (v, i) => Math.max(v, hide[i])) : hide;
+  const occB = boxBlur(occ, W, H, Math.round(4 * u));
+
+  // learn the background from pixels nobody covers
+  if (!S.fixed) {
+    if (!S.plate) { S.plate = new Float32Array(n * 3); S.seen = new Uint8Array(n); }
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      if (occB[i] < 0.02) {
+        const p = i * 3;
+        if (!S.seen[i]) { S.plate[p] = px[j]; S.plate[p + 1] = px[j + 1]; S.plate[p + 2] = px[j + 2]; S.seen[i] = 1; }
+        else { S.plate[p] = S.plate[p] * 0.9 + px[j] * 0.1; S.plate[p + 1] = S.plate[p + 1] * 0.9 + px[j + 1] * 0.1; S.plate[p + 2] = S.plate[p + 2] * 0.9 + px[j + 2] * 0.1; }
+      }
+    }
+  }
+
+  // background behind the hidden area
+  const fill = new Uint8ClampedArray(n * 3), dx = Math.round(W * 0.12);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, p = i * 3, j = i * 4;
+    if (occB[i] < 0.02) { fill[p] = px[j]; fill[p + 1] = px[j + 1]; fill[p + 2] = px[j + 2]; continue; }
+    if (S.fixed || S.seen[i]) { fill[p] = S.plate[p]; fill[p + 1] = S.plate[p + 1]; fill[p + 2] = S.plate[p + 2]; continue; }
+    let found = -1;
+    for (let k = 1; k <= 6 && found < 0; k++) for (const s of [1, -1]) {
+      const x2 = x + s * dx * k;
+      if (x2 >= 0 && x2 < W && occB[y * W + x2] < 0.02) { found = y * W + x2; break; }
+    }
+    const jj = (found < 0 ? i : found) * 4;
+    fill[p] = px[jj]; fill[p + 1] = px[jj + 1]; fill[p + 2] = px[jj + 2];
+  }
+
+  // compose
+  const crt = S.crt, wob = S.wob, rain = S.look === "rainbow";
+  const hideF = boxBlur(hide, W, H, 1);
+  const dist = boxBlur(boxBlur(hide, W, H, Math.round(md * 0.02)), W, H, Math.round(md * 0.01));
+  const spillB = crt > 0 ? boxBlur(hide, W, H, Math.round((4 + 6 * crt) * u)) : null;
+  let top = H, bot = 0;
+  if (rain) for (let y = 0; y < H; y++) for (let x = 0; x < W; x += 4) if (hide[y * W + x] > 0.5) { if (y < top) top = y; bot = y; break; }
+  const jit = new Float32Array(H);
+  for (let y = 0; y < H; y++) jit[y] = Math.sin(y * 0.21 / u + t * 23) * Math.sin(y * 0.037 / u - t * 7) * 3 * crt * u;
+  if (crt > 0 && Math.random() < 0.3 * crt) {
+    const y0 = (Math.random() * H) | 0, len = ((4 + Math.random() * 30) * u) | 0, off = (Math.random() - 0.5) * 50 * crt * u;
+    for (let y = y0; y < Math.min(H, y0 + len); y++) jit[y] += off;
+  }
+  const split = 4 * crt * u, period = Math.max(2, 3 * u), amp = wob * 0.012 * md;
+  const bandY = ((t * 0.35) % 1.3) - 0.15;
+  const out = new Uint8ClampedArray(px);
+  const smp = (x, y, c) => { x = x < 0 ? 0 : x >= W ? W - 1 : x | 0; y = y < 0 ? 0 : y >= H ? H - 1 : y | 0; return fill[(y * W + x) * 3 + c]; };
+  for (let y = 0; y < H; y++) {
+    const scan = 1 - 0.45 * crt * (0.5 + 0.5 * Math.cos(y * 2 * Math.PI / period));
+    const bd = (y / H - bandY) * 7, band = Math.exp(-bd * bd) * 40 * crt;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const m = spillB ? Math.max(hideF[i], spillB[i] * crt * 0.6) : hideF[i];
+      if (m < 0.002) continue;
+      const phase = (dist[i] * 1.6 + (1 - y / H) * 0.35 + 0.05 * Math.sin(x / W * 40 + t * 1.3)) * 60 - t * 4;
+      const sx = x + amp * Math.sin(phase), sy = y + amp * Math.cos(phase * 0.7);
+      let r, g, b;
+      if (crt > 0) {
+        const xj = sx + jit[y];
+        r = smp(xj - split, sy, 0) * scan + band; g = smp(xj, sy, 1) * scan + band + 6 * crt; b = smp(xj + split, sy, 2) * scan + band;
+        const nz = (Math.random() - 0.5) * 26 * crt; r += nz; g += nz; b += nz;
+      } else { r = smp(sx, sy, 0); g = smp(sx, sy, 1); b = smp(sx, sy, 2); }
+      if (rain) {
+        const st = Math.min(1, Math.max(0, Math.sin(phase) * 1.25 + 0.5));
+        const h = (((phase / 6.2831853) * 0.12 + t * 0.05) % 1 + 1) % 1;
+        const cr = Math.min(1, Math.max(0, Math.abs(h * 6 - 3) - 1)), cg = Math.min(1, Math.max(0, 2 - Math.abs(h * 6 - 2))), cb = Math.min(1, Math.max(0, 2 - Math.abs(h * 6 - 4)));
+        const lift = 255 * (0.35 + 0.65 * st);
+        let rr = cr * lift + r * 0.25, gg = cg * lift + g * 0.25, bb = cb * lift + b * 0.25;
+        const fade = bot > top ? Math.min(1, Math.max(0, (y - top) / (bot - top))) * 0.8 : 0;
+        const z = st * 217 + (0.299 * r + 0.587 * g + 0.114 * b) * 0.15;
+        rr = rr * (1 - fade) + z * fade; gg = gg * (1 - fade) + z * fade; bb = bb * (1 - fade) + z * fade;
+        r = r * 0.15 + rr * 0.85; g = g * 0.15 + gg * 0.85; b = b * 0.15 + bb * 0.85;
+      }
+      const j = i * 4;
+      out[j] = r * m + px[j] * (1 - m); out[j + 1] = g * m + px[j + 1] * (1 - m); out[j + 2] = b * m + px[j + 2] * (1 - m);
+    }
+  }
+  return new ImageData(out, W, H);
+}
+
+/* ------------------------------ sources ------------------------------ */
+function sizeFor(w, h, maxSide) {
+  const k = Math.min(1, maxSide / Math.max(w, h));
+  return [Math.max(2, Math.round(w * k / 2) * 2), Math.max(2, Math.round(h * k / 2) * 2)];
+}
+function setSize(W, H) {
+  S.W = W; S.H = H; work.width = view.width = W; work.height = view.height = H;
+  S.plate = null; S.seen = null; S.fixed = false; resetRec(); bgText();
+}
+function grabPixels(src) { wctx.drawImage(src, 0, 0, S.W, S.H); return wctx.getImageData(0, 0, S.W, S.H).data; }
+function now() { return (performance.now() - S.t0) / 1000; }
+
+async function renderStill() {
+  if (!S.img || S.busy) return;
+  S.busy = true;
+  try { resetRec(); const px = grabPixels(S.img); vctx.putImageData(await processFrame(px, 1.3, true), 0, 0); }
+  finally { S.busy = false; }
+}
+async function videoTick() {
+  const v = S.video;
+  if (!v || S.kind !== "video" || S.exporting) return;
+  if (!S.busy && v.readyState >= 2) {
+    S.busy = true;
+    try { const px = grabPixels(v); vctx.putImageData(await processFrame(px, v.currentTime, false), 0, 0); }
+    finally { S.busy = false; }
+    updateTime();
+  }
+  if (v.paused) return;
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(videoTick); else requestAnimationFrame(videoTick);
+}
+async function refresh() {
+  if (S.kind === "image") renderStill();
+  else if (S.kind === "video" && S.video.paused && !S.busy) { S.busy = true; try { vctx.putImageData(await processFrame(grabPixels(S.video), S.video.currentTime, false), 0, 0); } finally { S.busy = false; } }
+}
+
+function openImage(url, label) {
+  const img = new Image();
+  img.onload = () => {
+    stopVideo();
+    S.kind = "image"; S.img = img;
+    setSize(...sizeFor(img.naturalWidth, img.naturalHeight, 1280));
+    $("transport").hidden = true; $("badge").textContent = label; $("save").textContent = "Save PNG"; $("save").disabled = !S.downloads;
+    renderStill();
+  };
+  img.onerror = () => showError("That image couldn't be opened. Try a JPG or PNG.");
+  img.src = url;
+}
+function openVideo(url, label) {
+  stopVideo();
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.loop = true; v.preload = "auto"; v.src = url;
+  v.onloadeddata = () => {
+    S.kind = "video"; S.video = v; S.img = null;
+    setSize(...sizeFor(v.videoWidth, v.videoHeight, 720));
+    $("transport").hidden = false; $("badge").textContent = label; $("save").textContent = "Save MP4"; $("save").disabled = !S.downloads;
+    v.play().then(() => { $("play").textContent = "Pause"; videoTick(); }).catch(() => { $("play").textContent = "Play"; refresh(); });
+  };
+  v.onerror = () => showError("That video couldn't be opened. MP4 (H.264) works everywhere; some phones' HEVC .mov files don't play in every browser.");
+}
+function stopVideo() { if (S.video) { S.video.pause(); S.video.removeAttribute("src"); S.video.load(); S.video = null; } }
+function openFile(f) {
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  if (f.type.startsWith("video/")) openVideo(url, f.name); else openImage(url, f.name);
+}
+function showError(msg) { $("overlay").hidden = false; $("status").textContent = msg; $("prog").parentElement.hidden = true; setTimeout(() => { $("overlay").hidden = true; $("prog").parentElement.hidden = false; }, 5000); }
+
+/* ------------------------------ export ------------------------------ */
+async function saveFile(filename, data) {
+  try { await S.downloads.save({ filename, data }); }
+  catch (e) { if (e && e.code !== "declined") $("saveHint").textContent = "Couldn't save: " + (e.message || e.code); }
+}
+async function exportVideo() {
+  const v = S.video, fps = 30, W = S.W, H = S.H;
+  if (typeof VideoEncoder === "undefined") { $("saveHint").textContent = "This browser can't encode video. Chrome or Edge can."; return; }
+  let config = null;
+  for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42001f"]) {
+    const c = { codec, width: W, height: H, bitrate: 6_000_000, framerate: fps };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) { config = c; break; } } catch (e) {}
+  }
+  if (!config) { $("saveHint").textContent = "This browser can't encode H.264 at this size."; return; }
+  S.exporting = true; v.pause(); $("play").textContent = "Play";
+  $("save").disabled = true; $("overlay").hidden = false; $("prog").style.width = "0%";
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => console.error(e) });
+  enc.configure(config);
+  const frames = Math.max(1, Math.floor(v.duration * fps));
+  if (!S.fixed) { S.plate = null; S.seen = null; }
+  resetRec();
+  try {
+    for (let i = 0; i < frames; i++) {
+      await new Promise((res) => { v.onseeked = res; v.currentTime = Math.min(v.duration - 0.001, i / fps); });
+      const img = await processFrame(grabPixels(v), i / fps, false);
+      vctx.putImageData(img, 0, 0);
+      const vf = new VideoFrame(view, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      enc.encode(vf, { keyFrame: i % 60 === 0 }); vf.close();
+      while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 5));
+      $("status").textContent = `Rendering frame ${i + 1} of ${frames}`; $("prog").style.width = ((i + 1) / frames * 100) + "%";
+    }
+    await enc.flush(); muxer.finalize();
+    $("overlay").hidden = true;
+    await saveFile("invisible.mp4", new Blob([muxer.target.buffer], { type: "video/mp4" }));
+  } finally { S.exporting = false; $("save").disabled = false; $("overlay").hidden = true; }
+}
+
+/* ------------------------------ UI ------------------------------ */
+const hints = {
+  body: "The whole person vanishes.",
+  clothes: "Clothes vanish; face and hands stay. Beige or tan clothes can read as skin. For those, use One colour.",
+  color: "Anything this colour vanishes, like a classic cloak. Wear one solid, bright colour and keep it out of the background.",
+};
+document.querySelectorAll(".seg").forEach((seg) => seg.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  S[seg.dataset.key] = b.dataset.v;
+  if (seg.dataset.key === "target") { $("colorRow").hidden = b.dataset.v !== "color"; $("targetHint").textContent = hints[b.dataset.v]; }
+  refresh();
+}));
+const slider = (id, key, scale) => $(id).addEventListener("input", (e) => { S[key] = e.target.value / scale; $(id + "Out").textContent = e.target.value; refreshSoon(); });
+slider("crt", "crt", 100); slider("wob", "wob", 100); slider("tol", "tol", 1);
+$("color").addEventListener("input", (e) => { S.color = hexToRgb(e.target.value); refreshSoon(); });
+let rt = 0; function refreshSoon() { clearTimeout(rt); rt = setTimeout(refresh, 120); }
+
+$("file").addEventListener("change", (e) => openFile(e.target.files[0]));
+const stage = $("stage");
+stage.addEventListener("dragover", (e) => { e.preventDefault(); stage.classList.add("drag"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("drag"));
+stage.addEventListener("drop", (e) => { e.preventDefault(); stage.classList.remove("drag"); openFile(e.dataTransfer.files[0]); });
+
+$("play").addEventListener("click", () => {
+  const v = S.video; if (!v) return;
+  if (v.paused) { v.play(); $("play").textContent = "Pause"; videoTick(); } else { v.pause(); $("play").textContent = "Play"; }
+});
+$("seek").addEventListener("input", (e) => {
+  const v = S.video; if (!v || !v.duration) return;
+  v.currentTime = e.target.value / 1000 * v.duration;
+  v.onseeked = () => { v.onseeked = null; if (v.paused) refresh(); };
+});
+function fmt(s) { s = Math.max(0, s || 0); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+function updateTime() { const v = S.video; if (!v) return; $("time").textContent = fmt(v.currentTime) + " / " + fmt(v.duration); if (v.duration) $("seek").value = Math.round(v.currentTime / v.duration * 1000); }
+
+function bgText() {
+  $("bgState").textContent = S.fixed ? "Using a fixed background frame." : "Learning the background automatically.";
+}
+$("grab").addEventListener("click", () => {
+  const src = S.kind === "video" ? S.video : S.img; if (!src) return;
+  const px = grabPixels(src), n = S.W * S.H;
+  S.plate = new Float32Array(n * 3); S.seen = new Uint8Array(n).fill(1);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { S.plate[i * 3] = px[j]; S.plate[i * 3 + 1] = px[j + 1]; S.plate[i * 3 + 2] = px[j + 2]; }
+  S.fixed = true; bgText(); refresh();
+});
+$("plateFile").addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (!f || !S.W) return;
+  const img = new Image();
+  img.onload = () => {
+    const px = grabPixels(img), n = S.W * S.H;
+    S.plate = new Float32Array(n * 3); S.seen = new Uint8Array(n).fill(1);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { S.plate[i * 3] = px[j]; S.plate[i * 3 + 1] = px[j + 1]; S.plate[i * 3 + 2] = px[j + 2]; }
+    S.fixed = true; bgText(); refresh();
+  };
+  img.src = URL.createObjectURL(f);
+});
+$("resetBg").addEventListener("click", () => { S.plate = null; S.seen = null; S.fixed = false; bgText(); refresh(); });
+$("save").addEventListener("click", () => {
+  if (!S.downloads) return;
+  if (S.kind === "video") exportVideo();
+  else view.toBlob((b) => b && saveFile("invisible.png", b), "image/png");
+});
+
+/* ------------------------------ boot ------------------------------ */
+(async () => {
+  const dl = window.claude && window.claude.use ? claude.use("downloads") : Promise.resolve(null);
+  dl.then((d) => { S.downloads = d; if (!d) { $("save").disabled = true; $("saveHint").textContent = "Saving isn't available in this view. Right-click the preview to copy a still."; } else if (S.kind) $("save").disabled = false; });
+  try {
+    await loadModel();
+    $("overlay").hidden = true;
+    openImage("sample.jpg", "Sample photo \u00b7 open your own");
+  } catch (e) {
+    console.error(e);
+    $("status").textContent = "The AI model didn't load. Reload the page to try again.";
+  }
+})();
+</script>
