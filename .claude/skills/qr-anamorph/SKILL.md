@@ -31,6 +31,18 @@ Verifier: `scripts/verify.sh` renders it headless and decodes with jsQR.
    EYE→fragment ray to the floor plane and samples the code there, so from EYE the mesh + floor
    reproduce the code exactly, and from elsewhere it reads as dazzle camouflage.
 
+## Photo mode (`template/photo-studio.html`)
+The full interactive studio (also live as the artifact "Hidden Code Sculpture"): upload any picture.
+- **Relief without AI** (the artifact sandbox blocks the ~25 MB ML depth models): background = median
+  OKLab color of the border pixels; foreground = smoothstep distance from it; height =
+  `fg^0.6 × (0.55 + 0.45·lightness)`, blurred (3× box, r=4) and normalized. "Flip depth" inverts lightness.
+  For true depth in a real site, swap in Depth Anything V2 small via transformers.js.
+- **Photo-colored code:** each module keeps the photo's OKLab hue/chroma but its lightness is pinned
+  (dark L 0.33, light L 0.91; finder patterns + quiet zone 0.25 / 0.96), with chroma reduced until it's in
+  sRGB gamut. The page audits WCAG contrast (worst dark vs worst light module), measured about 9:1 on test photos.
+- **Self-check:** after every rebuild it renders the EYE view to an offscreen target and decodes it with
+  jsQR (jsDelivr), then shows "✓ scan-checked · contrast X:1" or a fix hint.
+
 ## Use
 1. Copy `template/index.html` into the project. Set `CONFIG` (or URL params: `text`, `mode`,
    `shape`, `model`, `eye`, `h`, `dark`, `light`) and the `sides` palette to the brand.
