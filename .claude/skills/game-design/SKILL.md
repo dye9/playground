@@ -44,6 +44,7 @@ State the pick with a one-line reason tied to the brief. Switching later is norm
 - Timebox it. Finish with a verdict: **Proceed** (what's proven) · **Pivot** (what to change) · **Kill** (what was learned).
 - Reuse the house visuals when they fit: `web-effects` (Paper Shaders, R3F), `line-art`, the voxel
   technique in `qr-anamorph`. Music/SFX: ACE-Step 1.5 locally (bookmarked), or simple Web Audio synths.
+  3D: `threejs-ref` (r186 topics). Trailers: `video` skill (HTML → MP4).
 
 - Menus and HUD: apply `.claude/skills/web-effects/reference/ui-craft.md` where it serves the game's style
   (contrast, hierarchy, tabular digits for scores and timers); style follows the game world first.
