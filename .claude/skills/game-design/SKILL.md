@@ -45,6 +45,9 @@ State the pick with a one-line reason tied to the brief. Switching later is norm
 - Reuse the house visuals when they fit: `web-effects` (Paper Shaders, R3F), `line-art`, the voxel
   technique in `qr-anamorph`. Music/SFX: ACE-Step 1.5 locally (bookmarked), or simple Web Audio synths.
 
+- Menus and HUD: apply `.claude/skills/web-effects/reference/ui-craft.md` where it serves the game's style
+  (contrast, hierarchy, tabular digits for scores and timers); style follows the game world first.
+
 ## 5. Playtest: turn sessions into decisions
 Report with: Session info (who, build, minutes) · Focus question · First 5 minutes (did they get it without
 help?) · What worked · Pain points · Confusion · **Moments of delight** · Bugs · Top 3 actions.
