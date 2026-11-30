@@ -34,6 +34,9 @@ State plainly what you got from the post (caption / transcript / screenshots) an
 - **Safety:** what the install runs, network calls, telemetry, credentials it wants, permissions
   it requests (MCP servers and hooks run code with your access). Unmaintained, very new, or
   "paste this curl | bash" = red flags.
+  **Before installing any skill/plugin/MCP, scan it:** `bash .claude/skills/tool-scout/scripts/scan.sh <github-url-of-the-installed-folder>`
+  (NVIDIA SkillSpector, offline). Target only what gets installed (`/tree/main/skills/<name>`); whole-repo
+  scans flag tests and benchmarks. Read each HIGH/CRITICAL line: warnings in docs are common false alarms.
 - **"Token-saving" / prompt hacks:** check whether the claim is real for current Claude. Common myths:
   giant CLAUDE.md rule lists, "always think step by step" prompts, 100-skill mega-packs, persona
   prompts. These usually *add* always-on tokens and hurt performance.
