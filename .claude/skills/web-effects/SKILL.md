@@ -1,0 +1,29 @@
+---
+name: web-effects
+description: Vetted libraries for premium website visuals (shader gradients, liquid metal/glass, 3D, generative line art). Use when designing a hero, landing page or visual effect for a site.
+---
+
+# Web effects catalog (vetted)
+
+Pick the **lightest** option that gets the look. Every entry below was checked for license,
+maintenance and real API names. Pin exact versions (pre-1.0 libraries break between minors).
+Add to this list when tool-scout approves a new effects library, instead of creating a new skill.
+
+| Effect | Use | Package (checked version) | License | Notes |
+|---|---|---|---|---|
+| Moving mesh/grain gradients, liquid metal, fluted glass, lens distortion, god rays, halftone, dithering, water, smoke… (30+) | **Paper Shaders** | `@paper-design/shaders-react` 0.0.82 (`@paper-design/shaders` for vanilla JS) | Apache-2.0 | **First choice.** Tiny WebGL, no three.js. Components: `MeshGradient`, `GrainGradient`, `LiquidMetal` (logo → chrome), `FlutedGlass`, `LensDistortion`, `GodRays`, `Warp`, `Water`, `HalftoneDots`, `Dithering`, `PaperTexture`… Read the props from the package types. Playground: shaders.paper.design |
+| 3D gradient blobs/waves with camera presets | **ShaderGradient** | `@shadergradient/react` 2.4.20 | MIT (per npm) | Needs `three` + `@react-three/fiber`, so it's heavier. Use `ShaderGradientCanvas` + `ShaderGradient`, or pick from `presets`. Only if Paper's gradients don't fit. |
+| Real 3D scenes, models, interactive objects | **React Three Fiber** | `@react-three/fiber` 9.x + `three` (+ `@react-three/drei` helpers) | MIT | Heavy (~150 KB+ gz). Lazy-load below the fold or behind interaction. |
+| Generative line drawings / draw-on SVG | **line-art** skill | ln + vpype | MIT | Static SVG output: lightest of all, no JS runtime. |
+| Apple-style "liquid glass" UI | CSS first | `backdrop-filter: blur() saturate()` + SVG `feDisplacementMap` | — | Skip `liquid-glass-js` (stale since mid-2025). The SVG displacement only renders in Chromium, so give Safari/Firefox a frosted-blur fallback. For a glass *visual* (not UI chrome), use Paper's `FlutedGlass`/`LensDistortion`. |
+
+## Rules for shipping
+- **One shader per view.** WebGL contexts are limited (~16) and each costs GPU/battery.
+- **Fallbacks:** render a static image or CSS gradient first, then mount the shader client-side
+  (`dynamic(..., { ssr:false })` in Next.js). Respect `prefers-reduced-motion` (Paper: `speed={0}`).
+- **Performance:** cap the canvas at about 2× DPR, pause when off-screen (IntersectionObserver),
+  and test on a mid-range phone.
+- **Text on effects:** check contrast against the brightest frame; add a scrim if needed.
+- **Verify visually:** screenshot with Playwright. Headless Chromium uses software WebGL, so
+  allow a second or two to render before the shot.
+- Repos are reference code, not assets: lift only the effect you need into the project, on a branch.
