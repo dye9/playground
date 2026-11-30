@@ -1,0 +1,433 @@
+<title>Hidden Code Sculpture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap">
+<style>
+  /* Layout: full-bleed WebGL scene; a quiet status line on top, one control sheet at the bottom. */
+  :root {
+    --bg: #e9ece6; --fg: #1b2a24; --muted: #66716a; --accent: #b3394a; --ok: #2f7a4b; --sheet: rgba(233,236,230,.88); --line: rgba(27,42,36,.18);
+    --code-dark: #17251f; --code-light: #f4f1ea;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --display: "Fraunces", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0e1513; --fg: #e7e3d8; --muted: #8d978f; --accent: #e0697a; --ok: #7cc597; --sheet: rgba(14,21,19,.84); --line: rgba(231,227,216,.18); color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #0e1513; --fg: #e7e3d8; --muted: #8d978f; --accent: #e0697a; --ok: #7cc597; --sheet: rgba(14,21,19,.84); --line: rgba(231,227,216,.18); color-scheme: dark }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--fg); font: 13px/1.45 var(--mono); overflow: hidden; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; }
+
+  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none; text-align: center;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .top h1 { margin: 0; font: italic 500 22px/1.1 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+  .status { margin-top: 6px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+  .status.aligned { color: var(--accent); }
+  .frame { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .4s; box-shadow: inset 0 0 0 3px var(--accent); }
+  .frame.on { opacity: 1; }
+
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding-top: 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--sheet); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .inner { max-width: 560px; margin: 0 auto; display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  form.row { flex-wrap: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: transparent;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  button, .filebtn { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line);
+    border-radius: 999px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+  button:hover, .filebtn:hover { border-color: var(--fg); }
+  button:focus-visible, input:focus-visible, .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .seg { gap: 6px; }
+  .seg button[aria-pressed="true"], .pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .photo-row { gap: 10px 14px; }
+  .photo-row label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  input[type=range] { width: 110px; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 11px; }
+  .check { font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+  .check.pass { color: var(--ok); } .check.fail { color: var(--accent); }
+  @media (max-width: 420px) { .top h1 { font-size: 19px; } button, .filebtn { padding: 8px 11px; } }
+</style>
+
+<div id="stage" aria-label="3D sculpture. Drag to orbit, pinch to zoom."></div>
+<div class="frame" id="frame"></div>
+<header class="top">
+  <h1>Look down to find the code</h1>
+  <div class="status" id="status" role="status">drag to orbit · pinch to zoom</div>
+</header>
+
+<section class="sheet">
+  <div class="inner">
+    <div class="row">
+      <button class="primary" id="snap" type="button">Look from above</button>
+      <button id="free" type="button">Wander</button>
+      <div class="row seg" role="group" aria-label="Sculpture shape" id="shapes">
+        <button type="button" data-shape="photo" aria-pressed="false">Photo</button>
+        <button type="button" data-shape="tree" aria-pressed="true">Tree</button>
+        <button type="button" data-shape="dome" aria-pressed="false">Dome</button>
+        <button type="button" data-shape="wave" aria-pressed="false">Wave</button>
+        <button type="button" data-shape="wrap" aria-pressed="false">Wrap</button>
+      </div>
+    </div>
+    <div class="row photo-row" id="photoRow" hidden>
+      <label class="filebtn" for="file">Change photo</label>
+      <button type="button" class="pill" id="colorsBtn" aria-pressed="true">Photo colors</button>
+      <button type="button" class="pill" id="flipBtn" aria-pressed="false">Flip depth</button>
+      <label for="height">Height <input id="height" type="range" min="0.3" max="1.3" step="0.05" value="0.85"></label>
+    </div>
+    <input id="file" class="sr" type="file" accept="image/*">
+    <form class="row" id="form">
+      <label class="sr" for="link">Link to hide in the sculpture</label>
+      <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://example.com" maxlength="120">
+      <button type="submit">Hide it</button>
+    </form>
+    <div class="row" style="justify-content:space-between">
+      <div class="hint" id="hint">Tap Photo to sculpt your own picture. Short links make bigger squares.</div>
+      <div class="check" id="check" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const H = 3.2, QUIET = 2;
+const EYE = new THREE.Vector3(0, H, 0);
+const SIDES = ['#1f3b2a', '#3b7046', '#a7c98e'];
+const state = { shape: 'tree', text: 'https://example.com', photo: null, colors: true, flip: false, height: 0.85 };
+
+// ── Color science: OKLab, sRGB, WCAG contrast ────────────────────────────
+const toLin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGam = c => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+function rgb2lab(r, g, b) {   // sRGB 0..1 → OKLab
+  r = toLin(r); g = toLin(g); b = toLin(b);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function lab2lin(L, a, b) {   // OKLab → linear sRGB (may be out of gamut)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;   // linear rgb → relative luminance
+// Keep the hue, pin the lightness, shrink chroma until it fits in sRGB. Returns a THREE.Color (linear).
+function pinned(lab, L, chroma = 1) {
+  let a = lab[1] * chroma, b = lab[2] * chroma, rgb;
+  for (let k = 0; k < 12; k++) { rgb = lab2lin(L, a, b); if (rgb.every(c => c >= 0 && c <= 1)) break; a *= 0.82; b *= 0.82; }
+  rgb = rgb.map(c => Math.min(1, Math.max(0, c)));
+  return new THREE.Color(rgb[0], rgb[1], rgb[2]);   // THREE.Color stores linear values
+}
+const DARK_L = 0.33, LIGHT_L = 0.91, FINDER_DARK_L = 0.25, FINDER_LIGHT_L = 0.96;
+// Worst case of these targets is still ≥ 7:1 (checked at runtime per module below).
+
+// ── Photo → color grid + relief ─────────────────────────────────────────
+const D = 160;
+async function readPhoto(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = D;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const s = Math.min(img.naturalWidth, img.naturalHeight);   // cover-crop to a centered square
+  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, D, D);
+  URL.revokeObjectURL(url);
+  const px = g.getImageData(0, 0, D, D).data, lab = new Float32Array(D * D * 3);
+  for (let i = 0; i < D * D; i++) lab.set(rgb2lab(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255), i * 3);
+  // Background colour = median of the border pixels; foreground = how far each pixel is from it.
+  const border = [];
+  for (let k = 0; k < D; k++) for (const [x, y] of [[k, 0], [k, D - 1], [0, k], [D - 1, k]]) border.push((y * D + x) * 3);
+  const med = ch => { const v = border.map(i => lab[i + ch]).sort((p, q) => p - q); return v[v.length >> 1]; };
+  const bg = [med(0), med(1), med(2)];
+  const fg = new Float32Array(D * D), L = new Float32Array(D * D);
+  let lo = 1, hi = 0;
+  for (let i = 0; i < D * D; i++) {
+    const d = Math.hypot(lab[i * 3] - bg[0], lab[i * 3 + 1] - bg[1], lab[i * 3 + 2] - bg[2]);
+    const t = Math.min(1, Math.max(0, (d - 0.05) / 0.15)); fg[i] = t * t * (3 - 2 * t);
+    L[i] = lab[i * 3]; lo = Math.min(lo, L[i]); hi = Math.max(hi, L[i]);
+  }
+  for (let i = 0; i < D * D; i++) L[i] = (L[i] - lo) / Math.max(1e-3, hi - lo);
+  return { lab, fg, L };
+}
+function blur(a, r, passes = 3) {   // separable box blur ×3 ≈ gaussian
+  let src = a, tmp = new Float32Array(D * D), dst = new Float32Array(D * D);
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { let s = 0, n = 0;
+      for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < D) { s += src[y * D + xx]; n++; } } tmp[y * D + x] = s / n; }
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { let s = 0, n = 0;
+      for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < D) { s += tmp[yy * D + x]; n++; } } dst[y * D + x] = s / n; }
+    src = dst; dst = new Float32Array(D * D);
+  }
+  return src;
+}
+function photoDepth(p, flip) {
+  const raw = new Float32Array(D * D);
+  // Subject rises as a plateau (fg^0.6), light and shade add gentler relief on top of it.
+  for (let i = 0; i < D * D; i++) raw[i] = Math.pow(p.fg[i], 0.6) * (0.55 + 0.45 * (flip ? 1 - p.L[i] : p.L[i]));
+  const d = blur(raw, 4); let hi = 1e-3; for (const v of d) hi = Math.max(hi, v);
+  for (let i = 0; i < D * D; i++) d[i] = Math.max(0.02, d[i] / hi);
+  return d;
+}
+function cellAvg(arr, stride, ch, i, j, G) {   // average over the photo pixels under grid cell (i=x, j=y)
+  const x0 = Math.floor(i * D / G), x1 = Math.max(x0 + 1, Math.floor((i + 1) * D / G));
+  const y0 = Math.floor(j * D / G), y1 = Math.max(y0 + 1, Math.floor((j + 1) * D / G));
+  let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { s += arr[(y * D + x) * stride + ch]; n++; }
+  return s / n;
+}
+
+// ── Renderer + scene ─────────────────────────────────────────────────────
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const paintBg = () => { scene.background = new THREE.Color(css('--bg')); };
+paintBg();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paintBg(); rebuild(); });
+new MutationObserver(() => { paintBg(); rebuild(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3a362c, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(1.2, 2, 0.8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1 });
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const HOME = () => (innerWidth < innerHeight ? new THREE.Vector3(2.2, 1.6, 2.6) : new THREE.Vector3(1.6, 1.1, 1.9));
+camera.position.copy(HOME());
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 7;
+controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.6;
+controls.target.set(0, 0.3, 0);
+controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; });
+
+const shadowMat = new THREE.ShadowMaterial({ opacity: .18 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2), shadowMat);
+ground.position.y = -0.001; ground.receiveShadow = true; scene.add(ground);
+let world = new THREE.Group(); scene.add(world);
+
+const shapes = {
+  tree: (x, z) => { const r = Math.hypot(x, z) * 2, tiers = 3, t = Math.min(tiers - 1, Math.floor((1 - Math.min(r, 1)) * tiers));
+    const step = Math.max(0, 1 - r / 0.95) * 0.85 + 0.15 * ((1 - r) * tiers - t); return r < 0.06 ? 1 : Math.max(0.02, Math.min(1, step)); },
+  dome: (x, z) => Math.max(0.02, Math.sqrt(Math.max(0, 1 - (x * x + z * z) * 4))),
+  wave: (x, z) => Math.max(0.02, 0.25 + 0.22 * Math.sin(x * 14) * Math.cos(z * 11) + 0.25 * (1 - Math.hypot(x, z) * 2)),
+};
+
+function build() {
+  scene.remove(world); world.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => { m.uniforms?.map?.value?.dispose(); m.dispose?.(); }); });
+  world = new THREE.Group(); scene.add(world);
+  const { shape, text } = state;
+  const qr = qrcode(0, 'H'); qr.addData(text); qr.make();
+  const N = qr.getModuleCount(), G = N + 2 * QUIET, cell = 1 / G;
+  const inCode = (i, j) => i >= QUIET && j >= QUIET && i < N + QUIET && j < N + QUIET;
+  const isDark = (i, j) => inCode(i, j) && qr.isDark(j - QUIET, i - QUIET);
+  const isFinder = (i, j) => { const x = i - QUIET, y = j - QUIET, f = (a, b) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7;
+    return f(0, 0) || f(N - 7, 0) || f(0, N - 7); };
+  const cx = i => -0.5 + (i + 0.5) * cell;
+  const classicDark = new THREE.Color(css('--code-dark')), classicLight = new THREE.Color(css('--code-light'));
+
+  if (shape === 'wrap') {
+    const c = document.createElement('canvas'); c.width = c.height = G; const g = c.getContext('2d');
+    for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { g.fillStyle = isDark(i, j) ? css('--code-dark') : css('--code-light'); g.fillRect(i, j, 1, 1); }
+    const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { map: { value: tex }, eye: { value: EYE } },
+      vertexShader: `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz;
+        vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 eye; varying vec3 vW; varying vec3 vN;
+        void main(){ vec3 d = vW - eye; float t = -eye.y / d.y; vec2 g = eye.xz + d.xz * t + 0.5;
+          vec3 c = texture2D(map, g).rgb; float lit = 0.75 + 0.25*max(dot(normalize(vN), normalize(vec3(.6,1.,.4))),0.);
+          gl_FragColor = vec4(c * mix(1.0, lit, 0.35), 1.);
+          #include <colorspace_fragment>
+        }`,
+    });
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.22, 0.08, 240, 36).translate(0, 0.4, 0), mat);
+    knot.castShadow = true; world.add(knot, new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat));
+    return;
+  }
+
+  // Per-cell height, side colour, top (code) colour and off-axis "disguise" colour
+  const usePhoto = shape === 'photo' && state.photo;
+  const depth = usePhoto ? photoDepth(state.photo, state.flip) : null;
+  const MAXH = usePhoto ? state.height : 0.9;
+  const ramp = SIDES.map(c => new THREE.Color(c));
+  const rampAt = t => { const s = t * (ramp.length - 1), k = Math.min(ramp.length - 2, Math.floor(s)); return ramp[k].clone().lerp(ramp[k + 1], s - k); };
+  let worst = Infinity;
+  const pos = [], col = [], alt = [], topIdx = [], sideIdx = []; let v = 0;
+  const toEye = (x, z, h) => { const k = (H - h) / H; return [x * k, h, z * k]; };
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+    let t, side, top, disguise;
+    const dark = isDark(i, j);
+    if (usePhoto) {
+      t = cellAvg(depth, 1, 0, i, j, G);
+      const lab = [0, 1, 2].map(ch => cellAvg(state.photo.lab, 3, ch, i, j, G));
+      const l = lab2lin(...lab).map(c => Math.min(1, Math.max(0, c)));
+      side = new THREE.Color(l[0], l[1], l[2]);
+      if (state.colors) {
+        const finder = isFinder(i, j);
+        top = pinned(lab, dark ? (finder ? FINDER_DARK_L : DARK_L) : (finder || !inCode(i, j) ? FINDER_LIGHT_L : LIGHT_L), dark ? 1.35 : 0.9);
+      } else top = dark ? classicDark : classicLight;
+      disguise = side.clone().multiplyScalar(dark ? 0.82 : 1.12);
+    } else {
+      t = shapes[shape](cx(i), cx(j)); side = rampAt(t);
+      top = dark ? classicDark : classicLight;
+      disguise = side.clone().multiplyScalar(dark ? 0.8 : 1.18);
+    }
+    const h = t * MAXH;
+    const x0 = cx(i) - cell / 2, x1 = x0 + cell, z0 = cx(j) - cell / 2, z1 = z0 + cell;
+    const B = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], T = B.map(([x, , z]) => toEye(x, z, h));
+    for (const p of T) { pos.push(...p); col.push(top.r, top.g, top.b); alt.push(disguise.r, disguise.g, disguise.b); }
+    topIdx.push(v, v + 2, v + 1, v, v + 3, v + 2); v += 4;
+    for (let s = 0; s < 4; s++) {
+      const a = B[s], b = B[(s + 1) % 4], c = T[(s + 1) % 4], d = T[s];
+      for (const [p, sh] of [[a, .55], [b, .55], [c, 1], [d, 1]]) { pos.push(...p); col.push(side.r * sh, side.g * sh, side.b * sh); alt.push(0, 0, 0); }
+      sideIdx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4;
+    }
+    state.lastTops ??= []; (state.lastTops[i * G + j] = [dark, lum([top.r, top.g, top.b])]);
+  }
+  // Contrast audit: darkest light module vs lightest dark module (WCAG ratio)
+  let maxDark = 0, minLight = 1;
+  for (const [dk, Y] of state.lastTops.slice(0, G * G)) if (dk) maxDark = Math.max(maxDark, Y); else minLight = Math.min(minLight, Y);
+  state.contrast = (minLight + 0.05) / (maxDark + 0.05); state.lastTops = [];
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('alt', new THREE.Float32BufferAttribute(alt, 3));
+  geo.setIndex([...topIdx, ...sideIdx]);
+  geo.addGroup(0, topIdx.length, 0); geo.addGroup(topIdx.length, sideIdx.length, 1);
+  geo.computeVertexNormals();
+  const tops = new THREE.ShaderMaterial({
+    uniforms: { eye: { value: EYE } }, vertexColors: true,
+    vertexShader: `attribute vec3 alt; varying vec3 vC; varying vec3 vA; varying vec3 vW;
+      void main(){ vC = color; vA = alt; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform vec3 eye; varying vec3 vC; varying vec3 vA; varying vec3 vW;
+      void main(){ float a = dot(normalize(cameraPosition - vW), normalize(eye - vW));
+        gl_FragColor = vec4(mix(vA, vC, smoothstep(0.90, 0.9994, a)), 1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, [tops, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: THREE.DoubleSide })]);
+  mesh.castShadow = mesh.receiveShadow = true;
+  world.add(mesh);
+  controls.target.y = MAXH * 0.35;
+}
+
+// ── Self-check: render the top view off-screen and decode it with jsQR ──
+const checkEl = document.getElementById('check');
+const checkCam = new THREE.PerspectiveCamera(2 * THREE.MathUtils.radToDeg(Math.atan(0.62 / H)), 1, 0.01, 50);
+checkCam.position.copy(EYE).add(new THREE.Vector3(0, 0, 1e-4)); checkCam.lookAt(0, 0, 0);
+const RT = 640, rt = new THREE.WebGLRenderTarget(RT, RT, { colorSpace: THREE.SRGBColorSpace });
+function scanCheck() {
+  const op = shadowMat.opacity; shadowMat.opacity = 0;
+  renderer.setRenderTarget(rt); renderer.render(scene, checkCam); renderer.setRenderTarget(null);
+  shadowMat.opacity = op;
+  const buf = new Uint8Array(RT * RT * 4); renderer.readRenderTargetPixels(rt, 0, 0, RT, RT, buf);
+  const res = window.jsQR ? jsQR(new Uint8ClampedArray(buf.buffer), RT, RT, { inversionAttempts: 'attemptBoth' }) : null;
+  const ok = !!res && res.data === state.text;
+  window.__check = { ok, contrast: state.contrast };
+  checkEl.className = 'check ' + (ok ? 'pass' : 'fail');
+  const ratio = state.shape === 'wrap' || !isFinite(state.contrast) ? '' : ` · contrast ${state.contrast.toFixed(1)}:1`;
+  checkEl.textContent = ok ? `✓ scan-checked${ratio}` : `✗ won't scan · try Classic colors or less height`;
+}
+
+// ── UI ───────────────────────────────────────────────────────────────────
+const hint = document.getElementById('hint'), defaultHint = hint.textContent;
+const photoRow = document.getElementById('photoRow'), fileIn = document.getElementById('file');
+let pending = 0;
+function rebuild() {
+  clearTimeout(pending);
+  pending = setTimeout(() => {
+    try { build(); hint.className = 'hint'; hint.textContent = state.shape === 'photo' ? 'Drag to see the relief. Tap Look from above to see your photo as a code.' : defaultHint; }
+    catch (e) { hint.className = 'hint'; hint.textContent = 'That link is too long to fit. Try a shorter one.'; console.warn(e); return; }
+    requestAnimationFrame(scanCheck);
+  }, 30);
+}
+function setShape(s) {
+  state.shape = s;
+  for (const x of document.querySelectorAll('#shapes button')) x.setAttribute('aria-pressed', String(x.dataset.shape === s));
+  photoRow.hidden = s !== 'photo';
+  rebuild();
+}
+document.getElementById('shapes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-shape]'); if (!b) return;
+  if (b.dataset.shape === 'photo' && !state.photo) { fileIn.click(); return; }
+  setShape(b.dataset.shape);
+});
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files?.[0]; if (!f) return;
+  hint.textContent = 'Sculpting your photo…';
+  try { state.photo = await readPhoto(f); setShape('photo'); flyTo(HOME(), new THREE.Vector3(0, state.height * .35, 0)); }
+  catch (e) { hint.textContent = 'Could not read that image. Try a JPG or PNG.'; }
+  fileIn.value = '';
+});
+const toggle = (id, key) => document.getElementById(id).addEventListener('click', e => {
+  state[key] = !state[key]; e.currentTarget.setAttribute('aria-pressed', String(state[key])); rebuild(); });
+toggle('colorsBtn', 'colors'); toggle('flipBtn', 'flip');
+document.getElementById('colorsBtn').addEventListener('click', e => { e.currentTarget.textContent = state.colors ? 'Photo colors' : 'Classic colors'; });
+document.getElementById('height').addEventListener('input', e => { state.height = +e.target.value; rebuild(); });
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = document.getElementById('link').value.trim();
+  if (!val) { hint.textContent = 'Type a link or a short message to hide.'; return; }
+  state.text = val; rebuild(); snap();
+});
+
+let tween = null;
+function flyTo(pos, target, ms = 1400) {
+  if (reduceMotion) ms = 1;
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), start = performance.now();
+  controls.autoRotate = false;
+  tween = now => { const k = Math.min(1, (now - start) / ms), e = 1 - Math.pow(1 - k, 4);
+    camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, target, e); if (k === 1) tween = null; };
+}
+const snap = () => flyTo(EYE.clone().add(new THREE.Vector3(0, 0, 1e-4)), new THREE.Vector3());
+document.getElementById('snap').onclick = snap;
+document.getElementById('free').onclick = () => { flyTo(HOME(), new THREE.Vector3(0, 0.3, 0));
+  if (!reduceMotion) setTimeout(() => { if (!tween) controls.autoRotate = true; }, 1500); };
+
+// Frame the scene above the control sheet; widen the FOV so the whole code fits on any screen.
+function fitView() {
+  const w = innerWidth, h = innerHeight, s = Math.min(document.querySelector('.sheet').offsetHeight, h * 0.5);
+  const top = document.querySelector('.top').offsetHeight, freeH = Math.max(120, h - s - top), full = h + s - top;
+  renderer.setSize(w, h);
+  camera.aspect = w / full;
+  const R = 0.62, needV = Math.atan(R * (full / freeH) / H), needH = Math.atan(R / (H * camera.aspect));
+  camera.fov = Math.max(35, THREE.MathUtils.radToDeg(2 * Math.max(needV, needH)));
+  camera.setViewOffset(w, full, 0, s - top, w, h);
+  camera.updateProjectionMatrix();
+}
+fitView();
+addEventListener('resize', fitView);
+new ResizeObserver(fitView).observe(document.querySelector('.sheet'));
+
+rebuild();
+window.__ready = true;
+window.__snap = () => { tween = null; controls.autoRotate = false; camera.position.copy(EYE).add(new THREE.Vector3(0, 0, 1e-4)); controls.target.set(0, 0, 0); };
+
+const statusEl = document.getElementById('status'), frameEl = document.getElementById('frame');
+renderer.setAnimationLoop(now => {
+  if (tween) tween(now);
+  controls.update();
+  const dist = camera.position.distanceTo(EYE) / H, aligned = dist < 0.03;
+  shadowMat.opacity = .18 * Math.min(1, Math.max(0, (dist - 0.02) / 0.3));
+  statusEl.textContent = aligned ? 'aligned · scan me' : 'drag to orbit · pinch to zoom';
+  statusEl.classList.toggle('aligned', aligned); frameEl.classList.toggle('on', aligned);
+  renderer.render(scene, camera);
+});
+</script>
