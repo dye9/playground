@@ -4,7 +4,7 @@ The ledger of every tool, skill, repo or tip evaluated by `tool-scout`, and the 
 `/toolkit-audit`. Nothing here is loaded into context unless a skill reads it.
 
 ## User profile (used to score Fit)
-- Work: creative work: websites, UI/UX design, visual/brand assets.
+- Work: multidisciplinary creative: websites, UI/UX design, visual/brand assets, **and game design / game development**.
 - Priorities: keep Claude lean (low always-on tokens), only install what earns its place,
   automate the "should I use this?" question for tools seen on social media.
 - Environment: Claude Code cloud sessions on `dye9/playground` (container is ephemeral; persist
@@ -34,6 +34,7 @@ Last audit: 2026-11-30 (quick). Skills lean (~166 tok/turn). Main cost is connec
 | 2026-11-30 | Hidden QR sculpture (anamorphic 3D QR) | IG @catherinee.md | Built in-house | 18/25 | B · `.claude/skills/qr-anamorph` (manual `/qr-anamorph`, listed in web-effects) | Reel was music-only with a comment-gated link; rebuilt from first principles: perspective-correct frusta toward EYE, view-angle reveal shader, raycast any .glb, wrap mode via projective texture. Verified with jsQR: 4/4 variants scan from EYE, 0/4 from the side. |
 | 2026-11-30 | Godot MCP (Coding-Solo/godot-mcp) | IG @cindiezhu "games" | Skip | 7/25 | — | 6.8k★ MIT. Only useful if you build in the Godot engine; you don't. |
 | 2026-11-30 | Unreal Claude (Natfii/UnrealClaude) | same post | Skip | 6/25 | — | No license, UE 5.7 only. If ever needed, Epic's official `unreal-engine-skills-for-claude-code-plugin` (MIT) is the better pick. |
-| 2026-11-30 | ACE-Step 1.5 (ACE-Music/ACE-Step-1.5) | same post | Bookmark | 13/25 | — | 15k★ MIT. Local AI music generation (Suno-like), runs on your own Mac/GPU, not in cloud sessions. Possible use: original soundtracks for portfolio reels or site ambience. |
+| 2026-11-30 | ACE-Step 1.5 (ACE-Music/ACE-Step-1.5) | same post | Bookmark (↑ games) | 16/25 | — | 15k★ MIT. Local AI music generation (Suno-like), runs on your own Mac/GPU, not in cloud sessions. Possible use: original soundtracks for portfolio reels or site ambience. |
 | 2026-11-30 | NVIDIA MotionBricks (NVlabs/motionbricks) | same post | Skip | 5/25 | — | Research model for 3D character animation; license unclear (likely non-commercial); needs a GPU. |
 | 2026-11-30 | Claude Code Game Studios (Donchitos/…) | same post | Skip | 4/25 | — | 41k★, but 49 agents + 75 skills is exactly the mega-pack scaffolding that bloats context and overrides judgment. For browser games or playful site interactions, Claude builds directly with three.js/canvas (see qr-anamorph voxel tree). |
+| 2026-11-30 | Re-score of the 5 game repos after profile update (games are core work) | — | see notes | — | — | Godot MCP → install when a Godot project starts (needs Godot on a local machine; Claude can still write .tscn/.gd in cloud sessions without it). Game Studios → still no full install (15 hooks + CLAUDE.md + 14 rules would hit every web project in this shared repo); instead cherry-pick its best design workflows into one manual-only skill. ACE-Step ↑ (game soundtracks/SFX). MotionBricks still Skip (license/GPU; Mixamo-style tools are easier). Unreal: only via Epic's official plugin, only if Unreal is chosen. |
