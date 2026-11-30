@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Code Sculpture</title>
+<style>
+  :root { --bg: #f3efe6; --ink: #1d2a3a; --muted: #7a7466; --accent: #b8452f; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14161b; --ink: #ece6d9; --muted: #8b8577; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  .hud { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid currentColor;
+    padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+  button:hover { background: var(--ink); color: var(--bg); }
+  .status { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); transition: color .3s; }
+  .status.aligned { color: var(--accent); }
+  .frame { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+    box-shadow: inset 0 0 0 2px var(--accent); }
+  .frame.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="status" id="status">orbit to find the code</div>
+<div class="frame" id="frame"></div>
+<div class="hud"><button id="snap">⤓ look from above</button><button id="free">↺ wander</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ───────────────────────── CONFIG (edit me) ─────────────────────────
+// URL params override these, e.g. ?mode=wrap&shape=dome&text=https://x.co
+const P = new URLSearchParams(location.search);
+const CONFIG = {
+  text:   P.get('text')  || 'https://example.com',  // keep it short → bigger modules
+  mode:   P.get('mode')  || 'pillars',               // 'pillars' (pin-art columns) | 'wrap' (project onto a mesh)
+  shape:  P.get('shape') || 'tree',                  // pillars: 'tree' | 'dome' | 'wave' | 'model'
+  model:  P.get('model') || '',                      // .glb URL for shape=model or mode=wrap
+  eyeHeight: +(P.get('eye') || 3.2),                 // eye distance above the base, in code widths (lower = more lean)
+  maxHeight: +(P.get('h') || 0.9),                   // tallest column, in code widths
+  quiet: 2,                                          // light border, in modules (spec says 4; 2 scans fine on screens)
+  dark:  P.get('dark')  || '#1d2a3a',                // module colors: keep contrast ≥ 7:1
+  light: P.get('light') || '#f3efe6',
+  sides: ['#24452f', '#3f7a4a', '#9fc28a'],          // side gradient low → high (sculpture palette)
+};
+// ─────────────────────────────────────────────────────────────────────
+
+// 1) QR matrix, error correction H (30% damage tolerance), auto version
+const qr = qrcode(0, 'H'); qr.addData(CONFIG.text); qr.make();
+const N = qr.getModuleCount(), Q = CONFIG.quiet, G = N + 2 * Q;   // grid incl. quiet zone
+const isDark = (i, j) => i >= Q && j >= Q && i < N + Q && j < N + Q && qr.isDark(j - Q, i - Q);
+
+// World units: the whole grid is 1 wide, centered at the origin, Y up.
+const cell = 1 / G, H = CONFIG.eyeHeight;
+const EYE = new THREE.Vector3(0, H, 0);
+const cx = i => -0.5 + (i + 0.5) * cell;
+
+// 2) Renderer, scene, lights
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor);
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x40382c, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(1.2, 2, 0.8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1 });
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 50);
+camera.position.set(1.6, 1.1, 1.9);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
+controls.target.set(0, CONFIG.maxHeight * 0.35, 0);
+
+// 3) Height field for the sculpture (0..1), sampled per cell
+const shapes = {
+  tree: (x, z) => {               // tiered christmas tree: stacked cones + trunk
+    const r = Math.hypot(x, z) * 2;                 // 0 center → 1 edge of code
+    const tiers = 3, t = Math.min(tiers - 1, Math.floor((1 - Math.min(r, 1)) * tiers));
+    const cone = Math.max(0, 1 - r / 0.95);
+    const step = cone * 0.85 + 0.15 * ((1 - r) * tiers - t);  // ridged silhouette
+    return r < 0.06 ? 1 : Math.max(0.02, Math.min(1, step));
+  },
+  dome: (x, z) => Math.max(0.02, Math.sqrt(Math.max(0, 1 - (x * x + z * z) * 4))),
+  wave: (x, z) => 0.25 + 0.22 * Math.sin(x * 14) * Math.cos(z * 11) + 0.25 * (1 - Math.hypot(x, z) * 2),
+};
+
+// 4) PILLARS: one frustum per cell whose side faces lie on view rays from EYE,
+//    so from EYE they are edge-on (invisible) and only the colored tops are seen.
+function buildPillars(heights) {
+  const pos = [], col = [], alt = [], topIdx = [], sideIdx = [];
+  const cDark = new THREE.Color(CONFIG.dark), cLight = new THREE.Color(CONFIG.light);
+  const ramp = CONFIG.sides.map(c => new THREE.Color(c));
+  const sideColor = t => { const s = t * (ramp.length - 1), k = Math.min(ramp.length - 2, Math.floor(s));
+    return ramp[k].clone().lerp(ramp[k + 1], s - k); };
+  const toEye = (x, z, h) => { const k = (H - h) / H; return [x * k, h, z * k]; };   // point on ray EYE→(x,0,z) at height h
+  let v = 0;
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+    const h = heights[i][j] * CONFIG.maxHeight, x0 = cx(i) - cell / 2, x1 = x0 + cell, z0 = cx(j) - cell / 2, z1 = z0 + cell;
+    const B = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]];
+    const T = B.map(([x, , z]) => toEye(x, z, h));
+    const top = isDark(i, j) ? cDark : cLight, side = sideColor(heights[i][j]);
+    // top quad
+    // alt = what the top looks like off-axis: the sculpture color with a faint hint of the module
+    const disguise = side.clone().multiplyScalar(isDark(i, j) ? 0.8 : 1.18);
+    for (const p of T) { pos.push(...p); col.push(top.r, top.g, top.b); alt.push(disguise.r, disguise.g, disguise.b); }
+    topIdx.push(v, v + 2, v + 1, v, v + 3, v + 2); v += 4;
+    // 4 side quads (darker at the base for depth)
+    for (let s = 0; s < 4; s++) {
+      const a = B[s], b = B[(s + 1) % 4], c = T[(s + 1) % 4], d = T[s];
+      for (const [p, shade] of [[a, .55], [b, .55], [c, 1], [d, 1]]) { pos.push(...p); col.push(side.r * shade, side.g * shade, side.b * shade); alt.push(0, 0, 0); }
+      sideIdx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('alt', new THREE.Float32BufferAttribute(alt, 3));
+  geo.setIndex([...topIdx, ...sideIdx]);
+  geo.addGroup(0, topIdx.length, 0); geo.addGroup(topIdx.length, sideIdx.length, 1);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, [
+    // tops: unlit, and they "develop" from sculpture color into the code as the view nears EYE
+    new THREE.ShaderMaterial({
+      uniforms: { eye: { value: EYE } },
+      vertexShader: `attribute vec3 alt; varying vec3 vC; varying vec3 vA; varying vec3 vW;
+        void main(){ vC = color; vA = alt; vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform vec3 eye; varying vec3 vC; varying vec3 vA; varying vec3 vW;
+        void main(){
+          float a = dot(normalize(cameraPosition - vW), normalize(eye - vW));   // 1.0 = looking from EYE
+          float k = smoothstep(0.90, 0.9994, a);                                 // starts ~25° off, locks ~2°
+          gl_FragColor = vec4(mix(vA, vC, k), 1.);
+          #include <colorspace_fragment>
+        }`,
+      vertexColors: true,
+    }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: THREE.DoubleSide }),
+  ]);
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+// Heights from any model: cast a ray down the EYE ray through each cell center.
+function heightsFromModel(root) {
+  const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+  const s = 0.9 / Math.max(size.x, size.z); root.scale.multiplyScalar(s);
+  box.setFromObject(root); root.position.sub(new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2));
+  root.updateMatrixWorld(true);
+  const h = new THREE.Box3().setFromObject(root).max.y || 1, rc = new THREE.Raycaster();
+  return Array.from({ length: G }, (_, i) => Array.from({ length: G }, (_, j) => {
+    rc.set(EYE, new THREE.Vector3(cx(i), 0, cx(j)).sub(EYE).normalize());
+    const hit = rc.intersectObject(root, true)[0];
+    return hit ? Math.max(0.02, hit.point.y / h) : 0.02;
+  }));
+}
+
+// 5) WRAP: project the code from EYE onto any mesh + floor (projective texturing).
+function buildWrap(root) {
+  const c = document.createElement('canvas'); c.width = c.height = G;
+  const g = c.getContext('2d');
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { g.fillStyle = isDark(i, j) ? CONFIG.dark : CONFIG.light; g.fillRect(i, j, 1, 1); }
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex }, eye: { value: EYE }, halfW: { value: 0.5 } },
+    vertexShader: `varying vec3 vW; varying vec3 vN;
+      void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 eye; uniform float halfW; varying vec3 vW; varying vec3 vN;
+      void main(){
+        vec3 d = vW - eye; float t = -eye.y / d.y;            // continue the EYE ray to the floor plane
+        vec2 g = (eye.xz + d.xz * t) / (2.0*halfW) + 0.5;     // floor point → code uv
+        vec3 c = texture2D(map, vec2(g.x, g.y)).rgb;
+        float lit = 0.75 + 0.25 * max(dot(normalize(vN), normalize(vec3(.6,1.,.4))), 0.);
+        gl_FragColor = vec4(c * mix(1.0, lit, 0.35), 1.);    // mostly unlit: keeps scan contrast
+        #include <colorspace_fragment>
+      }`,
+  });
+  root.traverse(o => { if (o.isMesh) o.material = mat; });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat);
+  scene.add(root, floor);
+}
+
+// 6) Build
+const shadowMat = new THREE.ShadowMaterial({ opacity: .18 });
+const loadModel = url => new GLTFLoader().loadAsync(url).then(g => g.scene);
+const demoMesh = () => new THREE.Mesh(new THREE.TorusKnotGeometry(0.22, 0.08, 220, 32).translate(0, 0.38, 0));
+(async () => {
+  if (CONFIG.mode === 'wrap') {
+    const root = CONFIG.model ? await loadModel(CONFIG.model) : demoMesh();
+    if (CONFIG.model) heightsFromModel(root);   // reuse its fit-to-code normalisation
+    buildWrap(root);
+  } else {
+    const heights = CONFIG.shape === 'model' && CONFIG.model
+      ? heightsFromModel(await loadModel(CONFIG.model))
+      : Array.from({ length: G }, (_, i) => Array.from({ length: G }, (_, j) => shapes[CONFIG.shape](cx(i), cx(j))));
+    buildPillars(heights);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), shadowMat);
+    ground.position.y = -0.001; ground.receiveShadow = true; scene.add(ground);
+  }
+  window.__ready = true;
+})();
+
+// 7) Interaction: snap to the eye point, show an "aligned" state when close
+const statusEl = document.getElementById('status'), frameEl = document.getElementById('frame');
+let tween = null;
+function flyTo(pos, target, ms = 1400) {
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), start = performance.now();
+  controls.autoRotate = false;
+  tween = now => { const k = Math.min(1, (now - start) / ms), e = 1 - Math.pow(1 - k, 4);   // ease-out quart
+    camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, target, e); if (k === 1) tween = null; };
+}
+document.getElementById('snap').onclick = () => flyTo(EYE.clone().add(new THREE.Vector3(0, 0, 1e-4)), new THREE.Vector3(0, 0, 0));
+document.getElementById('free').onclick = () => { flyTo(new THREE.Vector3(1.6, 1.1, 1.9), new THREE.Vector3(0, CONFIG.maxHeight * .35, 0)); setTimeout(() => controls.autoRotate = true, 1500); };
+window.__snap = () => { camera.position.copy(EYE).add(new THREE.Vector3(0, 0, 1e-4)); controls.target.set(0, 0, 0); controls.autoRotate = false; };
+
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+renderer.setAnimationLoop(now => {
+  if (tween) tween(now);
+  controls.update();
+  const dist = camera.position.distanceTo(EYE) / H, aligned = dist < 0.03;
+  shadowMat.opacity = .18 * Math.min(1, Math.max(0, (dist - 0.02) / 0.3));   // shadows fade out near EYE
+  statusEl.textContent = aligned ? 'aligned · scan me' : 'orbit to find the code';
+  statusEl.classList.toggle('aligned', aligned); frameEl.classList.toggle('on', aligned);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
