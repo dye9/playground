@@ -119,3 +119,38 @@ roll of toilet paper in a pastel bathroom; you scroll by unrolling it. Studied f
 5. Always ship a failsafe: content must never get stuck hidden.
 For a portfolio: CV on a receipt, a case study on a scroll or ribbon, a game devlog on a roll of film.
 Verlet cloth + text drawn to a canvas texture works today without the flag.
+
+## landonorris.com: liquid cursor reveal (studied 2026-12-01, from its live JS bundle)
+By OFF+BRAND. Webflow + three.js + GSAP ScrollTrigger + Lenis + Rive (page transitions). Your cursor leaves a
+**liquid** trail across Lando's portrait that reveals his **3D helmet** underneath.
+- **A real fluid simulation, not a fake trail:** GPU "stable fluids" (render-target ping-pong passes: external
+  force → advection with **BFECC** → viscosity → divergence → pressure/Poisson → subtract gradient).
+  Settings: `mouse_force 50`, `cursor_size 18`, **`resolution 0.1`** (the fluid runs at 10% of screen size: cheap,
+  and the blur makes it look liquid), `dt 0.014`, `dissipation 0.96` (how fast the trail fades),
+  `iterations_poisson 4`, `iterations_viscous 4`, `viscous 30`, no bounce. Force = mouse delta × force.
+  Reference implementation of the same solver: mnmxmx "fluid-three" (MIT).
+- **Composite shader:** samples the fluid texture (inverted), **`step(0.1, …)` gives a crisp liquid edge**
+  (not a soft fade), then picks portrait (`tDefaultDiffuse`) vs helmet (`tHelmet`). It adds a noise-texture background,
+  an **edge-detected outline** around the revealed shape, and an intro `uReveal` that slides the frame up on load.
+- **The helmet is live 3D**, not a photo: a GLB rendered to its own render target with chrome-like paint
+  (metalness 1, roughness 0.05, HDRI env ×3, normal map), a glass visor material, and livery skins that
+  cross-fade (lime ↔ disco). It tilts toward the mouse with eased motion (intensity 0.075, ease 0.025).
+- **Why it feels amazing:** physical fluid response (velocity matters), a crisp graphic edge on soft
+  motion, a hidden "second self" reward, and the brand's lime/black palette everywhere.
+- **Recreate:** two aligned layers (photo + alter-ego: 3D render, illustration, x-ray or line-art version),
+  fluid-three solver at 0.1 res, `step()` mask, optional outline. Mobile: touch drives the same force;
+  `prefers-reduced-motion` gets a static split or hover crossfade.
+
+## 10 scroll/cursor effects and how to build them (from @niki.aroca reel, 2026-11-30)
+| Effect | Build with |
+|---|---|
+| Liquid cursor reveal | Stable-fluids mask over two aligned layers (above) |
+| Particle disintegration (≈30k particles form an object, scatter from cursor, spring back) | three.js `Points`: target positions sampled from a mesh/image; per-particle spring + cursor repulsion in the vertex shader (or GPGPU for 100k+) |
+| "Agentic build" (tiny cursors draw boxes and type headlines while scrolling) | GSAP ScrollTrigger timeline: SVG cursors on motion paths, rect `stroke-dashoffset` draw-on, typewriter text |
+| 3D page fly-through (page tilted back, scroll flies through) | HTML-in-Canvas (flag-only; see Toilet Paper) or CSS `perspective` + `rotateX` + scroll-driven `translateZ` fallback |
+| Object click momentum (shapes knock each other, click recolours) | 2D physics: Matter.js / Rapier; cursor as a kinematic body |
+| Genie scroll (cards pinch like a minimising window when scrolling fast, snap back) | WebGL planes per card; vertex bend driven by Lenis scroll **velocity**; spring back to 0 |
+| 3D product flip (spins with scroll, tap to rotate) | GLB + ScrollTrigger scrub on rotation; tap adds an eased 180° |
+| Hyperspace tunnel (fly through neon openings) | three.js rings/tube along z, camera z = scroll, emissive + bloom, each opening scales to fill the frame |
+| Exploded view (watch rotates and separates layer by layer) | GLB with separate parts; scroll offsets each part along its own axis; reverse on scroll back |
+| Spiral gallery | Image planes on a helix (cylindrical coords), group rotates/rises with scroll; slightly curved planes |
