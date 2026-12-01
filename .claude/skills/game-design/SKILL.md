@@ -60,6 +60,8 @@ Read the tuning data (costs, damage, timers, XP curves, drop rates) and the brie
 option dominates; infinite loops of resource gain) · Progression (time-to-next-reward curve, dead zones) ·
 fixes as specific number changes. Prefer a small simulation script over guessing.
 
+Before release: `.claude/skills/web-effects/reference/launch-checklist.md` (platform rules, age ratings, privacy, refunds).
+
 ## 7. Scope check: protect the finish line
 Compare the brief's scope with what exists or is planned. List additions not in the brief, removals, and a
 bloat score (% growth). Recommend cuts, starting with what doesn't serve a pillar. Verdict: On track / Trim / Cut hard.
