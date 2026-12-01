@@ -22,6 +22,7 @@ Add to this list when tool-scout approves a new effects library, instead of crea
 
 **three.js work:** read the matching topic in `.claude/skills/threejs-ref/topics/` (r186 API, breaking changes).
 **Video of any of this** (promo, reel, trailer): see `.claude/skills/video/SKILL.md` (HTML → MP4).
+**Before launch:** `reference/launch-checklist.md` (legal, privacy, cookies, accessibility, asset rights; by what the site does).
 **Polish pass:** before shipping any UI, skim `reference/ui-craft.md` (spacing, type, color, form and CTA
 defaults; guidelines to bend on purpose, not rules).
 **Inspiration:** for portfolio or personal sites, read `reference/portfolio-inspo.md` (teardowns of
