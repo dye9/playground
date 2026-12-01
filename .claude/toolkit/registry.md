@@ -11,7 +11,7 @@ The ledger of every tool, skill, repo or tip evaluated by `tool-scout`, and the 
   by committing). Many connectors are already attached (Figma, Canva, Adobe, Vercel, Lovable, v0,
   Krea, ElevenLabs, Firecrawl, Composio, Notion, Google Workspace, GitHub…).
 
-Last audit: 2026-11-30 (quick). Skills lean (~166 tok/turn). Main cost is connectors (~1,400 tool names + server instructions). Proposed: fold line-art into web-effects; connector cleanup (user action).
+Last audit: 2026-12-01 (efficiency pass). line-art → manual-only (web-effects links it); tool-scout reads only the profile + greps the ledger; Firecrawl token-budget rules. Auto skills: tool-scout, web-effects (~110 tok/turn).
 
 ## Entries
 | date | tool | source | verdict | ROI | tier / location | note |

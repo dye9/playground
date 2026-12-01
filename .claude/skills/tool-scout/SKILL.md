@@ -9,8 +9,9 @@ argument-hint: "<reel/TikTok/repo URL or tool name>"
 Goal: a fast, honest verdict. Most feed tools are **Skip** or **Bookmark**. Saying no is the main
 value of this skill. Hype isn't evidence; the primary source is.
 
-Before scoring, read `.claude/toolkit/registry.md` to get the user's profile (what they actually
-work on) and to see whether the tool was already evaluated. If it was, just update that entry.
+Before scoring, read only the **profile** at the top of `.claude/toolkit/registry.md` (`sed -n 1,16p`)
+and `grep -i` the registry for the tool's name/repo to see if it was already evaluated (then update that row).
+Don't load the whole ledger: it grows with every entry.
 
 ## 1. Intake: what is the post actually claiming?
 Try these in order and stop as soon as you know the tool and the claim:
@@ -24,6 +25,11 @@ Try these in order and stop as soon as you know the tool and the claim:
      video, so rely on the caption.
 3. **Visuals:** if the key info is only on screen, ask the user for a screenshot. Don't guess.
 State plainly what you got from the post (caption / transcript / screenshots) and what you couldn't access.
+
+**Token budget (same quality, less waste):** repo facts first via free `gh api -X GET search/repositories -f q="repo:owner/name"`
+(stars, license, dates). For READMEs, prefer Firecrawl `query` (ask exactly what you need) over full markdown.
+Use `rawHtml`/large formats only when the code itself is the subject; they land in a file, so extract with
+python/grep instead of reading it whole. Use the transcript call only when the caption doesn't name the tool.
 
 ## 2. Research the primary source (keep it quick)
 - **Repo:** what it really does vs. the claim, stars, last commit, open issues, license,

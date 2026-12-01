@@ -1,6 +1,7 @@
 ---
 name: line-art
 description: Generate 3D-to-SVG line-art (hidden-line removal) for websites, posters, line animations or pen plotters, using ln + vpype. Use for hero illustrations, generative backgrounds, or draw-on SVG animations.
+disable-model-invocation: true
 argument-hint: "[scene idea, e.g. 'wavy terrain hero, dark mode']"
 ---
 
