@@ -85,3 +85,37 @@ Pick **one object metaphor** that fits the person or brand, render it as layered
 or SVG, give it one real physical behaviour (hang, sway, drag, spring, peel), add paper or grain
 texture and a playful CTA, and keep the stack light. Use web-effects libraries only where an
 effect can't be faked with images and CSS.
+
+## Browse on Toilet Paper: the web as a physical object (studied 2026-12-01)
+Chrome extension by Zongze Chen (Zer02z2/chrome-extension-toilet-paper, MIT). Any website is printed on a
+roll of toilet paper in a pastel bathroom; you scroll by unrolling it. Studied from its compiled bundle.
+
+**Concept:** the page *is* the material. Scrolling becomes a physical act, and the interface keeps working
+(links click, pages scroll) while living on paper.
+
+**How it's built**
+- **HTML-in-Canvas** (Chrome 157+, behind `chrome://flags/#canvas-draw-element`): the real page is appended
+  inside `<canvas layoutsubtree>`, uploaded as a live WebGL texture with `texElementImage2D`, and re-uploaded
+  only when `canvas.onpaint` reports `changedElements` (`requestPaint()` to kick it). Not production-ready
+  for public sites yet: feature-detect (`'requestPaint' in HTMLCanvasElement.prototype`) and fall back.
+- **Verlet cloth** for the hanging sheet: position/previous arrays, gravity 5, damping 0.985, 8 constraint
+  iterations, bend stiffness 0.35, a sine "breeze" 0.2; collisions with the roll, wall and floor; stored creases ("dents").
+- **Input becomes physics:** scroll distance = paper hanging length; **the roll's radius shrinks from 0.52 to
+  0.23 as you read** (a progress bar you can see); scroll velocity kicks the sheet (`feedKick` 1.2); the cursor
+  pushes the paper (`pointerPush` 2.5).
+- **Feel:** scroll is exponentially smoothed (`scrollEase` 12), ctrl+wheel zoom uses `exp(delta·0.0015)`
+  (zoom feels even at any level), and camera moves glide to goals instead of jumping.
+- **Material obsession** in a custom "tissue" shader: embossed pattern, cloudy thin spots, translucency (printed on
+  one side, so from behind it's a faint mirror image), ink that wicks along fibres and smudges, a **perforated
+  torn edge** with noise, felt fibres, the roll's end face with rings, gaps and stray layers, and a ray-traced chrome holder.
+- **Robustness:** a cover is injected at `document_start` so the raw page never flashes; a CSS failsafe animation
+  removes it after 12s if the script dies; a thin loading sweep runs meanwhile.
+
+**Steal this**
+1. Map an abstract input to a physical quantity (scroll → length, progress → roll thickness).
+2. Drive secondary motion from input *velocity* (kick, push, sway): that's what makes it satisfying.
+3. Smooth every input exponentially; ease camera moves toward goals.
+4. Imperfection sells reality: perforations, translucency, ink bleed, uneven layers.
+5. Always ship a failsafe: content must never get stuck hidden.
+For a portfolio: CV on a receipt, a case study on a scroll or ribbon, a game devlog on a roll of film.
+Verlet cloth + text drawn to a canvas texture works today without the flag.
