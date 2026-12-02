@@ -18,7 +18,17 @@ exact versions (never `latest`). Evidence from teardowns: landonorris.com = thre
 | **Full 3D game engine in the browser** | **Babylon.js** | @babylonjs/core 9.37.0 | Apache-2.0 | Heavier than three; pick it for physics/XR/engine features. |
 | **Creative coding, generative art, teaching** | **p5.js** | p5 2.4.0 | LGPL-2.1 | Sketches and prints. Fine to use; LGPL matters only if you modify and redistribute p5 itself. |
 | **UI component base** | **shadcn/ui** | CLI, copy-in | MIT | Components land in your repo (you own them). Restyle to the brand; unstyled defaults look generic. |
-| **Animated UI flourishes** (marquees, beams, bento, text effects) | **Magic UI** (MIT) · **React Bits** (check LICENSE first: GitHub shows no standard license) | copy-in | see left | Copy one or two components, not the library. Check it keeps contrast, reduced-motion and mobile performance. |
+| **Animated UI flourishes** (marquees, beams, bento, text effects) | **Magic UI** (MIT) · **React Bits** (MIT + Commons Clause) | copy-in | see left | Copy one or two components, not the library. Check contrast, reduced-motion and mobile performance. |
+| **Animated everyday UI** (React, Motion-based, shadcn-style copy-in) | **Animate UI** (imskyleen/animate-ui, ~5k★) | copy-in | MIT + Commons Clause | Smoother buttons, tabs, toggles. |
+| **Playful interactions + UI sounds** | **Bencho** (cabralorenzo/bencho, 43 blocks + 30 sounds, created Oct 2026) | copy-in | MIT | Good fit for game or portfolio feel. Sounds start only after a user gesture; always offer mute. Young repo: skim each block's code. |
+| **Interfaces for AI-agent products** (agent trees, tool-call traces, handoffs) | **affectUI** (MIT, ~1k★) · **BoardUI** (MIT, ~1.3k★, described on GitHub as a design system for agentic interfaces, not dashboards as the reel says) | copy-in | MIT | Only when building an AI-agent product. Both created autumn 2026. |
+
+## About "Commons Clause" licenses (React Bits, Animate UI)
+MIT + Commons Clause = free to use in any website, app or product, commercial included, but you may not **sell the library itself** (or a product whose value is mostly the library, e.g. repackaged as your own component kit). Client sites and portfolios are fine. Keep the copyright notice with copied components.
+
+## Libraries to treat with care
+- **Skiper UI:** no official open-source repo found; GitHub only shows unlicensed clones. Check skiper-ui.com's terms before use and never copy from the clones.
+- Any "copy-paste component" library: pick **one base** (shadcn/ui) and take a few pieces. Mixing six libraries produces the template look the reel itself warns about.
 
 ## Low priority, and why
 - **Anime.js:** v5.0.0 shipped today (4.5.0 is the newest ≥2-week pin). It overlaps GSAP and Motion; wait a few weeks, and use it only to match an existing project.
