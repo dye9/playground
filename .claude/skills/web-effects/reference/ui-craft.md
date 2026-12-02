@@ -41,6 +41,23 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 - **Landing-page primary CTA should feel unmistakably dominant:** size *and* contrast, isolation (space around it)
   and position. Only one primary per view.
 
+## Corners that look native (concentric + squircle)
+From the @guhmp4 "day 3" reel (Apple's corner concentricity, iOS 26). Checked 2026-12-02.
+- **Nested corners share a centre:** inner radius = outer radius - padding (never below ~4px; 0 if the gap is
+  bigger than the outer radius). A 24px card with 8px padding holds a 16px image, not another 24px one.
+  Mismatched nested radii are the single most common "looks amateur" tell.
+- **Web:** set it once with variables so it survives resizing:
+  `.card { --r: 24px; --pad: 8px; border-radius: var(--r); padding: var(--pad); }`
+  `.card > * { border-radius: max(4px, calc(var(--r) - var(--pad))); }`
+- **Squircle (smooth, Apple-style) corners on the web:** `corner-shape: squircle` next to `border-radius`.
+  Chromium 139+ and Firefox 163+; Safari only from 27.3 desktop, not iOS yet (caniuse, Dec 2026). Wrap it in
+  `@supports (corner-shape: squircle)`: other browsers keep normal rounded corners, which is a fine fallback.
+  A squircle looks less round than the same radius, so bump the radius ~1.5x inside that block.
+- **SwiftUI (iOS 26+):** `.containerShape(.rect(cornerRadius: 24))` on the parent, `ConcentricRectangle()` for the
+  children (`corners: .concentric, isUniform: true` keeps all four rounded). Older iOS: `ContainerRelativeShape`.
+  Use `RoundedRectangle(cornerRadius:style: .continuous)` for squircles.
+- Games/UI kits: same rule for nested panels, buttons in dialogs, and slots in inventories.
+
 ## When to bend them
 - Playful or experimental sites (see `portfolio-inspo.md`): centered poetic copy, image-based nav, or
   oversized type are valid if they are deliberate and still readable.
