@@ -23,6 +23,13 @@ exact versions (never `latest`). Evidence from teardowns: landonorris.com = thre
 | **Playful interactions + UI sounds** | **Bencho** (cabralorenzo/bencho, 43 blocks + 30 sounds, created Oct 2026) | copy-in | MIT | Good fit for game or portfolio feel. Sounds start only after a user gesture; always offer mute. Young repo: skim each block's code. |
 | **Interfaces for AI-agent products** (agent trees, tool-call traces, handoffs) | **affectUI** (MIT, ~1k★) · **BoardUI** (MIT, ~1.3k★, described on GitHub as a design system for agentic interfaces, not dashboards as the reel says) | copy-in | MIT | Only when building an AI-agent product. Both created autumn 2026. |
 
+## Bencho, tested for real (2026-12-02)
+Seven blocks bundled (React 19.3.1, framer-motion 13.5.1, lucide-react 1.59.0, esbuild) into one 413 KB page. Results:
+- **Works unchanged.** Blocks are self-contained (component + CSS); colors come from `tokens.css`, which follows `data-theme="dark"` or the system setting. No network, eval, cookie or storage code (scanned + grepped).
+- **Sounds are pure Web Audio** (`play("glint")`, 30 sounds, no files), so they work in sandboxed pages. Blocks expose no callbacks: attach sounds from outside (pointer events on a wrapper; for Slide to confirm, watch the `data-done` attribute). Audio starts only after a tap, so give a Sound on/off button.
+- **Fixed-size blocks need a fit wrapper on phones** (Particles 480x400, Slingshot 360 wide): measure the natural width, `translateX` + `scale()` from `transform-origin: 0 0`, set the outer height to natural height × scale. Both blocks map pointers through `getBoundingClientRect`, so scaling is safe. Grid-centering overflowing items doesn't work (they start-align); position by hand. Give the stage the class `bench-card-stage` so Slingshot uses it as its arena.
+- **Test method:** Playwright at 390 px, count `createOscillator`/`createBufferSource` calls to prove sounds fire, check no horizontal overflow, interact with every block, repeat in dark mode.
+
 ## About "Commons Clause" licenses (React Bits, Animate UI)
 MIT + Commons Clause = free to use in any website, app or product, commercial included, but you may not **sell the library itself** (or a product whose value is mostly the library, e.g. repackaged as your own component kit). Client sites and portfolios are fine. Keep the copyright notice with copied components.
 
