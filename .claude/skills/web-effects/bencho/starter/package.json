@@ -1,0 +1,14 @@
+{
+  "name": "bencho-bench",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "framer-motion": "13.5.1",
+    "lucide-react": "1.59.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
