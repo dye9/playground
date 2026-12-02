@@ -22,6 +22,7 @@ Add to this list when tool-scout approves a new effects library, instead of crea
 | Apple-style "liquid glass" UI | CSS first | `backdrop-filter: blur() saturate()` + SVG `feDisplacementMap` | — | Skip `liquid-glass-js` (stale since mid-2025). The SVG displacement only renders in Chromium, so give Safari/Firefox a frosted-blur fallback. For a glass *visual* (not UI chrome), use Paper's `FlutedGlass`/`LensDistortion`. |
 
 **Interactions + sounds (kept locally):** `bencho/INDEX.md` (43 UI blocks, 30 sounds), `bencho/starter/`, and `scripts/pull-component.sh` to fetch any other UI library's component.
+**Sound design** (UI/game/video sound effects from words, level checks): `.claude/skills/sound-design/SKILL.md` (earshot).
 **Choosing animation/scroll/UI libraries** (GSAP, Lenis, Motion, Rive, OGL, PixiJS…): `reference/motion-stack.md` (by job, pinned, with licenses).
 **three.js work:** read the matching topic in `.claude/skills/threejs-ref/topics/` (r186 API, breaking changes).
 **Video of any of this** (promo, reel, trailer): see `.claude/skills/video/SKILL.md` (HTML → MP4).

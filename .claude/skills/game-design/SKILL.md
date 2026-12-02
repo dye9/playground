@@ -43,7 +43,7 @@ State the pick with a one-line reason tied to the brief. Switching later is norm
   Playwright, take screenshots at key moments, check the console is clean, and fix it before handing over.
 - Timebox it. Finish with a verdict: **Proceed** (what's proven) · **Pivot** (what to change) · **Kill** (what was learned).
 - Reuse the house visuals when they fit: `web-effects` (Paper Shaders, R3F), `line-art`, the voxel
-  technique in `qr-anamorph`. Music/SFX: ACE-Step 1.5 locally (bookmarked), or simple Web Audio synths.
+  technique in `qr-anamorph`. SFX: `sound-design` skill (earshot: game set, takes, levels). Music: ACE-Step 1.5 locally (bookmarked).
   3D: `threejs-ref` (r186 topics). Trailers: `video` skill (HTML → MP4).
 
 - Menus and HUD: apply `.claude/skills/web-effects/reference/ui-craft.md` where it serves the game's style

@@ -40,6 +40,6 @@ companies over 3 people) and over the many "video skill" packs (one stack beats 
 ## Captions, audio, references
 - Captions: transcribe with the ElevenLabs connector (`creative_transcribe_audio`) or OpenAI Whisper locally,
   then animate the words in HTML.
-- Music/SFX: ACE-Step 1.5 on your own computer (bookmarked), or licensed tracks.
+- SFX: `sound-design` skill (earshot `make --set film`, `sfx`/`kit` for code-made films, loudness checks). Music: ACE-Step 1.5 on your own computer (bookmarked), or licensed tracks.
 - Reference clips: yt-dlp works on your own computer (Instagram is blocked in cloud sessions). Only for
   study or with rights to reuse.
