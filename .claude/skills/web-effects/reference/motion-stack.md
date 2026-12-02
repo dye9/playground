@@ -20,8 +20,14 @@ exact versions (never `latest`). Evidence from teardowns: landonorris.com = thre
 | **UI component base** | **shadcn/ui** | CLI, copy-in | MIT | Components land in your repo (you own them). Restyle to the brand; unstyled defaults look generic. |
 | **Animated UI flourishes** (marquees, beams, bento, text effects) | **Magic UI** (MIT) · **React Bits** (MIT + Commons Clause) | copy-in | see left | Copy one or two components, not the library. Check contrast, reduced-motion and mobile performance. |
 | **Animated everyday UI** (React, Motion-based, shadcn-style copy-in) | **Animate UI** (imskyleen/animate-ui, ~5k★) | copy-in | MIT + Commons Clause | Smoother buttons, tabs, toggles. |
-| **Playful interactions + UI sounds** | **Bencho** (cabralorenzo/bencho, 43 blocks + 30 sounds, created Oct 2026) | copy-in | MIT | Good fit for game or portfolio feel. Sounds start only after a user gesture; always offer mute. Young repo: skim each block's code. |
+| **Playful interactions + UI sounds** | **Bencho** (43 blocks + 30 sounds): **kept in this repo** at `web-effects/bencho/` | vendored, tested | MIT (+ THIRD_PARTY.md) | Game or portfolio feel. Index: `bencho/INDEX.md`. Sounds start only after a user gesture; always offer mute. Young repo: skim each block before shipping. |
 | **Interfaces for AI-agent products** (agent trees, tool-call traces, handoffs) | **affectUI** (MIT, ~1k★) · **BoardUI** (MIT, ~1.3k★, described on GitHub as a design system for agentic interfaces, not dashboards as the reel says) | copy-in | MIT | Only when building an AI-agent product. Both created autumn 2026. |
+
+## In the back pocket (kept for reuse)
+- **Bencho, vendored:** `web-effects/bencho/` has all 43 blocks, 30 sounds, `tokens.css`, license and notices. `INDEX.md` lists every block with its component name, packages, props and what it does. Copy a block folder + `tokens.css`, `npm i framer-motion lucide-react`, import the component and its CSS.
+- **Working demo as a starter:** `bash .claude/skills/web-effects/bencho/starter/build.sh <out-dir>` rebuilds the 7-block interaction bench (413 KB, one HTML page, pinned deps, verified from a clean install). Copy `starter/app.tsx` to use other blocks; it includes the phone `Fit` wrapper and sound wiring.
+- **Every other library on demand:** `bash .claude/skills/web-effects/scripts/pull-component.sh <owner/repo> [name]` shallow-clones the repo into a cache, prints its license, and lists matching files (e.g. `magicuidesign/magicui marquee`, `DavidHDev/react-bits`, `imskyleen/animate-ui`, `shadcn-ui/ui`, `flohoeller/affectui`, `BoardUI/boardui`). Copy only what you need, keep the license, check Commons Clause or Pro terms first.
+- Teardowns and recipes of the sites you liked: `portfolio-inspo.md`. Effects: `SKILL.md` catalog. Polish and launch: `ui-craft.md`, `launch-checklist.md`.
 
 ## Bencho, tested for real (2026-12-02)
 Seven blocks bundled (React 19.3.1, framer-motion 13.5.1, lucide-react 1.59.0, esbuild) into one 413 KB page. Results:

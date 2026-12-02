@@ -1,0 +1,27 @@
+/* Layout: one column on phones, two on wide screens; each card is a stage plus a short caption.
+   Colors come from Bencho's own tokens (--bg, --ink, --surface...), so light and dark follow it. */
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-ui); }
+main { max-width: 980px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 10px; margin-bottom: 24px; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); }
+h1 { margin: 0; font-size: clamp(30px, 6vw, 48px); line-height: 1.05; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
+.lede { margin: 0; max-width: 56ch; color: var(--ink-3); }
+.snd-btn { justify-self: start; font: inherit; font-weight: 550; color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid var(--pane-edge); border-radius: 999px; padding: 9px 16px; }
+.snd-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.snd-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } .card.wide { grid-column: 1 / -1; } }
+.card { display: grid; grid-template-rows: auto 1fr; background: var(--surface); border: 1px solid var(--pane-edge); border-radius: 22px; overflow: hidden; min-width: 0; }
+.stage { display: grid; place-items: center; min-height: 260px; padding: 20px 12px; overflow: hidden; background: var(--surface-2); touch-action: manipulation; }
+.card.wide .stage { min-height: 340px; }
+.meta { padding: 14px 18px 18px; display: grid; gap: 2px; }
+.meta h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.meta p { margin: 0; color: var(--ink-3); font-size: 14px; }
+.meta .snd { color: var(--ink-4); font-size: 12px; letter-spacing: .04em; margin-top: 4px; }
+footer { margin-top: 28px; color: var(--ink-4); font-size: 12px; }
+.fit { width: 100%; min-width: 0; }
+.stage > * { min-width: 0; }
+.fit-in { width: max-content; transform-origin: 0 0; }
