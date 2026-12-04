@@ -80,7 +80,8 @@
       <label class="filebtn" for="file">Change photo</label>
       <button type="button" class="pill" id="colorsBtn" aria-pressed="true">Photo colors</button>
       <button type="button" class="pill" id="flipBtn" aria-pressed="false">Flip depth</button>
-      <label for="height">Height <input id="height" type="range" min="0.3" max="1.3" step="0.05" value="0.85"></label>
+      <button type="button" class="pill" id="detailBtn" aria-label="Photo detail">Detail 4×</button>
+      <label for="height">Height <input id="height" type="range" min="0.2" max="1.3" step="0.05" value="0.6"></label>
     </div>
     <input id="file" class="sr" type="file" accept="image/*">
     <form class="row" id="form">
@@ -111,7 +112,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const H = 3.2, QUIET = 2, FAR = 30, R = 0.62;   // EYE height, quiet zone, top-view distance, framed half-size
 const EYE = new THREE.Vector3(0, H, 0);
-const state = { shape: 'tree', season: 'autumn', text: 'https://example.com', photo: null, colors: true, flip: false, height: 0.85, view: 'sculpture' };
+const state = { shape: 'tree', season: 'autumn', text: 'https://example.com', photo: null, colors: true, flip: false, height: 0.6, view: 'sculpture', detail: 4 };
 const reveal = () => (state.shape === 'tree' ? 'ortho' : 'eye');   // voxel tree: orthographic top view; pillars/wrap: perspective EYE
 
 // ── Seasons: foliage palettes + code palettes (dark hues get their lightness pinned) ──
@@ -158,7 +159,7 @@ function vnoise(x, y, z) {   // smooth 3D value noise
 }
 
 // ── Photo → relief (no AI: background estimate + lightness) ─────────────
-const D = 160;
+const D = 256;   // photo sampling grid: enough for ~6 sub-pillars per QR module
 async function readPhoto(file) {
   const url = URL.createObjectURL(file); const img = new Image(); img.src = url; await img.decode();
   const c = document.createElement('canvas'); c.width = c.height = D;
@@ -186,11 +187,16 @@ function blur(a, r, passes = 3) {
   }
   return src;
 }
-function photoDepth(p, flip) {
-  const raw = new Float32Array(D * D);
-  for (let i = 0; i < D * D; i++) raw[i] = Math.pow(p.fg[i], 0.6) * (0.55 + 0.45 * (flip ? 1 - p.L[i] : p.L[i]));
-  const d = blur(raw, 4); let hi = 1e-3; for (const v of d) hi = Math.max(hi, v);
-  for (let i = 0; i < D * D; i++) d[i] = Math.max(0.02, d[i] / hi);
+function photoDepth(p, flip) {   // bas-relief: the subject is a smooth dome, brightness only adds shallow detail
+  const fg = new Float32Array(D * D), Lt = new Float32Array(D * D);
+  for (let i = 0; i < D * D; i++) { fg[i] = Math.pow(p.fg[i], 0.6); Lt[i] = flip ? 1 - p.L[i] : p.L[i]; }
+  const dome = blur(fg, 9), edge = blur(fg, 2), detail = blur(Lt, 1, 2);
+  let hi = 1e-3; for (const v of dome) hi = Math.max(hi, v);
+  const d = new Float32Array(D * D);
+  for (let i = 0; i < D * D; i++) {
+    const body = Math.min(1, dome[i] / hi) * 0.55 + edge[i] * 0.45;   // rounded, but keeps a crisp silhouette
+    d[i] = Math.max(0.02, body * (0.78 + 0.22 * detail[i]));
+  }
   return d;
 }
 function cellAvg(arr, stride, ch, i, j, G) {
@@ -237,7 +243,7 @@ const revealChunk = `
   float revealK(vec3 w){
     vec3 toCam = normalize(cameraPosition - w);
     float a = ortho > .5 ? toCam.y : dot(toCam, normalize(eye - w));
-    return ortho > .5 ? smoothstep(0.93, 0.995, a) : smoothstep(0.90, 0.9994, a);
+    return ortho > .5 ? smoothstep(0.93, 0.995, a) : smoothstep(0.965, 0.9994, a);   // photo stays clean until ~15° from the eye
   }`;
 
 // ── Build ────────────────────────────────────────────────────────────────
@@ -347,24 +353,38 @@ function buildVoxelTree(G, cell, cx, isDark, isFinder, inCode, audit) {
   controls.target.y = 0.38;
 }
 
+// Photo relief: every QR module is split into S×S sub-pillars, so the photo has S× the resolution
+// on each axis. All tops inside one module share the module's lightness (hue follows the photo),
+// so the code still scans. A heightfield: a wall is drawn only where a pillar stands above its
+// neighbour, from the neighbour's height up, so the extra pillars cost little geometry.
 function buildPillars(G, cell, cx, isDark, isFinder, inCode, audit, classicDark, classicLight) {
   const usePhoto = !!state.photo, depth = usePhoto ? photoDepth(state.photo, state.flip) : null, MAXH = state.height;
+  const S = usePhoto ? state.detail : 1, GS = G * S, cs = cell / S;
   const toEye = (x, z, h) => { const k = (H - h) / H; return [x * k, h, z * k]; };
+  const hgt = new Float32Array(GS * GS), labs = new Float32Array(GS * GS * 3);
+  for (let u = 0; u < GS; u++) for (let w = 0; w < GS; w++) {
+    hgt[u * GS + w] = cellAvg(depth, 1, 0, u, w, GS) * MAXH;
+    for (let ch = 0; ch < 3; ch++) labs[(u * GS + w) * 3 + ch] = cellAvg(state.photo.lab, 3, ch, u, w, GS);
+  }
+  const hAt = (u, w) => (u < 0 || w < 0 || u >= GS || w >= GS ? 0 : hgt[u * GS + w]);
   const pos = [], col = [], alt = [], topIdx = [], sideIdx = []; let v = 0;
-  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
-    const dark = isDark(i, j);
-    const t = cellAvg(depth, 1, 0, i, j, G), lab = [0, 1, 2].map(ch => cellAvg(state.photo.lab, 3, ch, i, j, G));
+  for (let u = 0; u < GS; u++) for (let w = 0; w < GS; w++) {
+    const i = Math.floor(u / S), j = Math.floor(w / S), dark = isDark(i, j), fin = isFinder(i, j);
+    const lab = [labs[(u * GS + w) * 3], labs[(u * GS + w) * 3 + 1], labs[(u * GS + w) * 3 + 2]];
     const l = lab2lin(...lab).map(c => Math.min(1, Math.max(0, c))), side = new THREE.Color(l[0], l[1], l[2]);
-    const top = state.colors ? pinned(lab, dark ? (isFinder(i, j) ? FINDER_DARK_L : 0.33) : (isFinder(i, j) || !inCode(i, j) ? FINDER_LIGHT_L : 0.91), dark ? 1.35 : 0.9) : (dark ? classicDark : classicLight);
+    const top = state.colors ? pinned(lab, dark ? (fin ? FINDER_DARK_L : 0.33) : (fin || !inCode(i, j) ? FINDER_LIGHT_L : 0.91), dark ? 1.35 : 0.9) : (dark ? classicDark : classicLight);
     audit(dark, top);
-    const disguise = side.clone().multiplyScalar(dark ? 0.82 : 1.12), h = t * MAXH;
-    const x0 = cx(i) - cell / 2, x1 = x0 + cell, z0 = cx(j) - cell / 2, z1 = z0 + cell;
-    const B = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], T = B.map(([x, , z]) => toEye(x, z, h));
+    const disguise = side.clone().multiplyScalar(dark ? 0.82 : 1.12), h = hgt[u * GS + w];
+    const x0 = -0.5 + u * cs, x1 = x0 + cs, z0 = -0.5 + w * cs, z1 = z0 + cs;
+    const B = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], T = B.map(([x, z]) => toEye(x, z, h));
     for (const p of T) { pos.push(...p); col.push(top.r, top.g, top.b); alt.push(disguise.r, disguise.g, disguise.b); }
     topIdx.push(v, v + 2, v + 1, v, v + 3, v + 2); v += 4;
-    for (let s = 0; s < 4; s++) {
-      const a = B[s], b = B[(s + 1) % 4], c = T[(s + 1) % 4], d = T[s];
-      for (const [p, sh] of [[a, .55], [b, .55], [c, 1], [d, 1]]) { pos.push(...p); col.push(side.r * sh, side.g * sh, side.b * sh); alt.push(0, 0, 0); }
+    const nb = [hAt(u, w - 1), hAt(u + 1, w), hAt(u, w + 1), hAt(u - 1, w)];   // neighbour across each edge
+    for (let e = 0; e < 4; e++) {
+      const hn = nb[e]; if (h - hn < 1e-5) continue;
+      const a = toEye(...B[e], hn).slice(), b = toEye(...B[(e + 1) % 4], hn), c = T[(e + 1) % 4], d = T[e];
+      const shB = 0.55 + 0.45 * (hn / Math.max(h, 1e-5));
+      for (const [p, sh] of [[a, shB], [b, shB], [c, 1], [d, 1]]) { pos.push(p[0], p[1], p[2]); col.push(side.r * sh, side.g * sh, side.b * sh); alt.push(0, 0, 0); }
       sideIdx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4;
     }
   }
@@ -372,7 +392,8 @@ function buildPillars(G, cell, cx, isDark, isFinder, inCode, audit, classicDark,
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.setAttribute('alt', new THREE.Float32BufferAttribute(alt, 3));
-  geo.setIndex([...topIdx, ...sideIdx]); geo.addGroup(0, topIdx.length, 0); geo.addGroup(topIdx.length, sideIdx.length, 1);
+  geo.setIndex(v > 65535 ? new THREE.Uint32BufferAttribute([...topIdx, ...sideIdx], 1) : [...topIdx, ...sideIdx]);
+  geo.addGroup(0, topIdx.length, 0); geo.addGroup(topIdx.length, sideIdx.length, 1);
   geo.computeVertexNormals();
   const tops = new THREE.ShaderMaterial({
     uniforms: { eye: { value: EYE }, ortho: { value: 0 } }, vertexColors: true,
@@ -513,6 +534,11 @@ fileIn.addEventListener('change', async () => {
 const toggle = (id, key) => document.getElementById(id).addEventListener('click', e => { state[key] = !state[key]; e.currentTarget.setAttribute('aria-pressed', String(state[key])); rebuild(); });
 toggle('colorsBtn', 'colors'); toggle('flipBtn', 'flip');
 document.getElementById('colorsBtn').addEventListener('click', e => { e.currentTarget.textContent = state.colors ? 'Photo colors' : 'Classic colors'; });
+const DETAILS = [1, 2, 4, 6];
+document.getElementById('detailBtn').addEventListener('click', e => {
+  state.detail = DETAILS[(DETAILS.indexOf(state.detail) + 1) % DETAILS.length];
+  e.currentTarget.textContent = `Detail ${state.detail}×`; rebuild();
+});
 document.getElementById('height').addEventListener('input', e => { state.height = +e.target.value; rebuild(); });
 document.getElementById('view').addEventListener('click', () => setView(state.view === 'code' ? 'sculpture' : 'code'));
 document.getElementById('form').addEventListener('submit', e => {
