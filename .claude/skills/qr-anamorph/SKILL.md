@@ -47,9 +47,15 @@ Learned from louisraille.fr's seasonal QR tree (@louis_rlee reel), then improved
 
 ## Photo mode (`template/photo-studio.html`)
 The full interactive studio (also live as the artifact "Hidden Code Sculpture"): upload any picture.
-- **Relief without AI** (the artifact sandbox blocks the ~25 MB ML depth models): background = median
-  OKLab color of the border pixels; foreground = smoothstep distance from it; height =
-  `fg^0.6 × (0.55 + 0.45·lightness)`, blurred (3× box, r=4) and normalized. "Flip depth" inverts lightness.
+- **Detail (sub-pillars):** each QR module is split into S×S pillars (Detail 1×/2×/4×/6×, default 4×), so the
+  photo gets S× the resolution per axis (e.g. 29 modules -> 116 px across). All tops inside one module share the
+  module's pinned lightness (hue follows the photo), so scanning is unaffected: tested scan-pass at every level.
+  Geometry is a heightfield: walls only where a pillar stands above its neighbour (cheap even at 6×).
+- **Relief without AI** (the artifact sandbox blocks the ~25 MB ML depth models): bas-relief, not brightness=height.
+  Background = median OKLab of the border; foreground = smoothstep distance from it (photo sampled at 256 px).
+  Height = (0.55 × wide-blurred mask dome + 0.45 × lightly blurred mask) × (0.78 + 0.22 × lightness). Using
+  lightness as full height made dark features (eyes, stripes) into holes and faces unreadable. Default height 0.6.
+  "Flip depth" inverts the lightness detail. The photo stays clean until ~15° from the eye (reveal smoothstep 0.965).
   For true depth in a real site, swap in Depth Anything V2 small via transformers.js.
 - **Photo-colored code:** each module keeps the photo's OKLab hue/chroma but its lightness is pinned
   (dark L 0.33, light L 0.91; finder patterns + quiet zone 0.25 / 0.96), with chroma reduced until it's in
