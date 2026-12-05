@@ -1,57 +1,70 @@
 <title>Edward Operating Card</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a pocket reference read in five-second glances
-   IDEA a gallery handout with wall labels, his own way of captioning work
-   PICTURE the pause: impulse, a 90-second gap, then leave / change / accept
-   COLOUR pure white ground, near-black ink, gallery red dot as the one accent
-   TYPE Archivo Narrow for heads and numbers, Inter for text
-   LAYOUT laptop: title row, pause strip full width, rules in two columns; phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#dcdcdc,#2e2e2e);--panel:light-dark(#f4f4f4,#1b1b1b);--red:light-dark(#d4231a,#ff5a4e);--redsoft:light-dark(#fdeceb,#2a1514)}
+/* VOICE everyday: a pocket card read in five-second glances
+   IDEA his two worlds: light theme = the Body of Work gallery (white, clear plastic, wall labels); dark theme = his website's game room (blue-black, red HUD)
+   PICTURE the pause as a game HUD: a working 1:30 timer and three pixel hearts for leave / change / accept
+   COLOUR light: white, ink #0b0d14, cool plastic grey, red #c8102e; dark: #05070d, ice #eef0ff, lavender grey, alarm red #ff2438 (his site's exact values)
+   TYPE system-ui for all reading (his site's own font), Silkscreen pixel face only for HUD numbers and short labels at 16px+
+   LAYOUT wall-label header, HUD full width, rules in two columns of labels; phone: one column, timer first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#05070d);--ink:light-dark(#0b0d14,#eef0ff);--soft:light-dark(#555a6e,#a9afcc);--line:light-dark(#e1e3ec,#1e2233);--panel:light-dark(#f3f4f8,#0c1020);--red:light-dark(#c8102e,#ff2438);--redsoft:light-dark(#fcebed,#1a0a10);--onred:light-dark(#ffffff,#05070d)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;overflow-x:clip}
 .band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1100px;margin:0 auto}
-h1,h2,.n,.opt b,.gap b{font-family:"Archivo Narrow",Inter,sans-serif}
-h1{font-size:clamp(34px,6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
-.sub{color:var(--soft);margin:8px 0 0;max-width:60ch}
-h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;font-weight:600}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);vertical-align:middle;margin-right:8px}
-.legend{color:var(--soft);font-size:14px;white-space:nowrap}
-/* pause strip */
-.pause{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,2fr);border:1.5px solid var(--ink);margin-top:24px}
-.pause>div{padding:18px}
-.imp{border-right:1.5px solid var(--ink)}
-.imp b,.gap b{display:block;font-size:24px;line-height:1.1}
-.imp p,.gap p{margin:6px 0 0;color:var(--soft);font-size:14px}
-.gap{background:repeating-linear-gradient(90deg,var(--panel) 0 10px,var(--bg) 10px 12px);border-right:1.5px solid var(--ink);position:relative}
-.gap b{font-size:40px}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px!important}
-.opt{border:1px solid var(--line);padding:10px;background:var(--bg)}
-.opt b{display:block;font-size:22px;line-height:1.1}
-.opt span{font-size:14px;color:var(--soft)}
-.foot{font-size:14px;color:var(--soft);margin-top:10px}
-/* rules */
+.px{font-family:Silkscreen,ui-monospace,monospace;letter-spacing:.02em}
+h1{font-size:clamp(32px,5.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px;font-weight:700}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* wall label header */
+.label{border-left:3px solid var(--ink);padding:2px 0 2px 16px}
+.label p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.label p b{color:var(--ink);font-weight:600}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);vertical-align:-1px;margin-right:6px}
+/* HUD */
+.hud{margin-top:24px;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);position:relative;overflow:hidden}
+.hud::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42px;background:repeating-linear-gradient(90deg,transparent 0 46px,var(--line) 46px 48px);opacity:.7;pointer-events:none;mask:linear-gradient(transparent,#000)}
+.timer{padding:20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.timer .t{font-size:clamp(52px,9vw,76px);line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.timer .what{font-size:15px;color:var(--soft);margin:0}
+.timer .what b{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px system-ui,-apple-system,sans-serif;min-height:44px;padding:10px 16px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:4px}
+button.go{background:var(--red);border-color:var(--red);color:var(--onred)}
+button:hover{filter:brightness(1.08)}
+.status{min-height:1.5em;font-size:15px;margin:0}
+.hearts{padding:20px 20px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
+.heart{display:flex;flex-direction:column;gap:6px}
+.heart svg{width:44px;height:38px;fill:var(--red);shape-rendering:crispEdges}
+.heart b{font-size:17px}
+.heart span{font-size:14px;color:var(--soft)}
+.hud.done .hearts .heart svg{animation:blink .5s steps(2) 3}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.hud.done .hearts .heart svg{animation:none}}
+.foot{font-size:15px;color:var(--soft);margin:12px 0 0}
+/* rules as wall labels */
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;list-style:none;margin:0;padding:0}
-.rules li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:12px 0;border-top:1px solid var(--line)}
-.n{font-size:26px;line-height:1;font-weight:600}
+.rules li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.rules .n{font-size:20px;line-height:1.1;color:var(--soft)}
 .rules b{display:block;font-weight:600}
 .rules span{color:var(--soft);font-size:15px}
-.base{margin-top:18px;padding:14px 16px;background:var(--panel);font-size:15px}
+.base{margin-top:16px;padding:14px 16px;border-left:3px solid var(--red);background:var(--panel);font-size:15px}
 /* practices */
 .prac{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
-.card{border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
-.card .n{font-size:30px}
+.card{border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px;border-radius:4px}
+.card .n{font-size:22px;color:var(--red)}
 .card h3{margin:0;font-size:18px;line-height:1.2}
 .card p{margin:0;font-size:15px}
 .metric{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;color:var(--soft)}
 .metric b{color:var(--ink);font-weight:600}
-.note{margin-top:14px;font-size:14px;color:var(--soft)}
+.note{margin-top:14px;font-size:15px;color:var(--soft)}
 /* don't copy */
 .dont{background:var(--redsoft)}
 .dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px 28px;list-style:none;margin:0;padding:0}
@@ -59,31 +72,43 @@ h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;font-wei
 .dlist li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--red)}
 .dlist b{display:block}
 .dlist span{font-size:15px;color:var(--soft)}
-.closing{margin:20px 0 0;font-family:"Archivo Narrow",Inter,sans-serif;font-size:24px;line-height:1.2;max-width:34ch}
-@media(max-width:760px){.pause{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.imp{border-right:1.5px solid var(--ink)}.gap{border-right:0}.opts{grid-column:1/-1;border-top:1.5px solid var(--ink)}.rules{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}.opt{display:flex;gap:10px;align-items:baseline}.opt b{font-size:20px;min-width:4.2em}}
+.closing{margin:22px 0 0;font-size:22px;line-height:1.25;font-weight:700;max-width:34ch}
+.sig{margin:8px 0 0;color:var(--soft);font-size:14px}
+@media(max-width:760px){.hud{grid-template-columns:minmax(0,1fr)}.timer{border-right:0;border-bottom:1px solid var(--line)}.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.hearts{grid-template-columns:minmax(0,1fr);padding-bottom:48px}.heart{flex-direction:row;align-items:center;gap:12px}.heart svg{width:34px;height:29px;flex:none}.heart span{display:block}}
 </style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hrt" viewBox="0 0 7 6"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></symbol></svg>
 
 <section class="band">
   <div class="wrap">
     <div class="head">
-      <div>
+      <div class="label">
         <h1>Edward operating card</h1>
-        <p class="sub">How he works, cut to what you can use. Built from the study's phase 2 notes. Your version, not a copy.</p>
+        <p><b>Adapted from the working methods of Edward King Bass IV</b> (b. 1998)</p>
+        <p>Rules, a pause timer and red dots on screen, 2026</p>
       </div>
-      <div class="legend"><span class="dot"></span>Red dot = don't take this part</div>
+      <div class="links">
+        <a href="https://claude.ai/artifact/D9CBhPSLJcmLorcDeLWCNj">Marketing guide →</a>
+        <span><span class="dot"></span>Red dot = don't take this part</span>
+      </div>
     </div>
 
-    <div class="pause" aria-label="The pause: impulse, then a 90 second gap, then one of three choices">
-      <div class="imp"><b>Impulse</b><p>A post, a buy, an angry reply, a creative call.</p></div>
-      <div class="gap"><b>90 sec</b><p>Ask: am I reacting? Numbers come after this, for timing only.</p></div>
-      <div class="opts">
-        <div class="opt"><b>Leave it</b><span>Walk away clean.</span></div>
-        <div class="opt"><b>Change it</b><span>Act on it, on purpose.</span></div>
-        <div class="opt"><b>Accept it</b><span>Fully, and stop fighting it.</span></div>
+    <div class="hud" id="hud">
+      <div class="timer">
+        <span class="px">The pause</span>
+        <div class="t px" id="clock" role="timer" aria-label="Pause timer">1:30</div>
+        <p class="what">Before a post, a buy, an angry reply or a creative call. Ask: <b>am I reacting?</b></p>
+        <div class="btns"><button class="go" id="start" type="button">Start pause</button><button id="reset" type="button">Reset</button></div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+      <div class="hearts" aria-label="Then pick one of three">
+        <div class="heart"><svg viewBox="0 0 7 6" aria-hidden="true"><use href="#hrt"/></svg><div><b>Leave it</b><span>Walk away clean.</span></div></div>
+        <div class="heart"><svg viewBox="0 0 7 6" aria-hidden="true"><use href="#hrt"/></svg><div><b>Change it</b><span>Act on it, on purpose.</span></div></div>
+        <div class="heart"><svg viewBox="0 0 7 6" aria-hidden="true"><use href="#hrt"/></svg><div><b>Accept it</b><span>Fully. Stop fighting it.</span></div></div>
       </div>
     </div>
-    <p class="foot">The base of everything below: a trained pause, plus an editor asking "what does this mean for the story?"</p>
+    <p class="foot">Everything below rests on this pause, plus an editor asking "what does this mean for the story?" Numerology comes after, for timing only.</p>
   </div>
 </section>
 
@@ -91,18 +116,18 @@ h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;font-wei
   <div class="wrap">
     <h2>12 rules: when this happens, he does that</h2>
     <ol class="rules">
-      <li><span class="n">1</span><div><b>Something happens, good or bad</b><span>It becomes footage. Cut it into the work within weeks.</span></div></li>
-      <li><span class="n">2</span><div><b>A medium starts to define him</b><span>Demote it out loud, add a new one.</span></div></li>
-      <li><span class="n">3</span><div><b>Choosing what to show</b><span>Subtract. Delete eras, blank captions, explain nothing.</span></div></li>
-      <li><span class="n">4</span><div><b>He wants something big</b><span>Say it publicly before it exists, then build toward it.</span></div></li>
-      <li><span class="n">5</span><div><b>Making work</b><span>Direct and frame. Pick the people, say exactly what he wants.</span></div></li>
-      <li><span class="n">6</span><div><b>Attacked or reviewed badly</b><span>Don't defend. Let it sit, sometimes amplify it.</span></div></li>
-      <li><span class="n">7</span><div><b>An audience is in the room</b><span>Hand them part of the authorship.</span></div></li>
-      <li><span class="n">8</span><div><b>Titling and releasing</b><span>Number the series. Break the standard format.</span></div></li>
-      <li><span class="n">9</span><div><b>Choosing when</b><span>Read the day's number. It ends the hesitation.</span></div></li>
-      <li><span class="n">10</span><div><b>Looking back at old work</b><span>Hold a high bar, disown it, make the next thing.</span></div></li>
-      <li><span class="n">11</span><div><b>A relationship turns transactional</b><span>Name it plainly and exit.</span></div></li>
-      <li><span class="n">12</span><div><b>Choosing who to engage</b><span>Interesting beats high-status. Keep the underground when rising.</span></div></li>
+      <li><span class="n px">1</span><div><b>Something happens, good or bad</b><span>It becomes footage. Cut it into the work within weeks.</span></div></li>
+      <li><span class="n px">2</span><div><b>A medium starts to define him</b><span>Demote it out loud, add a new one.</span></div></li>
+      <li><span class="n px">3</span><div><b>Choosing what to show</b><span>Subtract. Delete eras, blank captions, explain nothing.</span></div></li>
+      <li><span class="n px">4</span><div><b>He wants something big</b><span>Say it publicly before it exists, then build toward it.</span></div></li>
+      <li><span class="n px">5</span><div><b>Making work</b><span>Direct and frame. Pick the people, say exactly what he wants.</span></div></li>
+      <li><span class="n px">6</span><div><b>Attacked or reviewed badly</b><span>Don't defend. Let it sit, sometimes amplify it.</span></div></li>
+      <li><span class="n px">7</span><div><b>An audience is in the room</b><span>Hand them part of the authorship.</span></div></li>
+      <li><span class="n px">8</span><div><b>Titling and releasing</b><span>Number the series. Break the standard format.</span></div></li>
+      <li><span class="n px">9</span><div><b>Choosing when</b><span>Read the day's number. It ends the hesitation.</span></div></li>
+      <li><span class="n px">10</span><div><b>Looking back at old work</b><span>Hold a high bar, disown it, make the next thing.</span></div></li>
+      <li><span class="n px">11</span><div><b>A relationship turns transactional</b><span>Name it plainly and exit.</span></div></li>
+      <li><span class="n px">12</span><div><b>Choosing who to engage</b><span>Interesting beats high-status. Keep the underground when rising.</span></div></li>
     </ol>
     <p class="base"><b>Where it breaks:</b> under real pressure the ego takes over, and acceptance slides into not caring.</p>
   </div>
@@ -112,11 +137,11 @@ h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;font-wei
   <div class="wrap">
     <h2>5 practices for 30 days</h2>
     <div class="prac">
-      <div class="card"><span class="n">1</span><h3>The pause</h3><p>90 seconds before any decision that matters. Then pick leave, change or accept. Numerology only sets timing afterwards.</p><div class="metric"><b>Track:</b> reactivity 1–10 daily; regretted decisions per week.</div></div>
-      <div class="card"><span class="n">2</span><h3>Edit your life nightly</h3><p>Five minutes: what happened, what scene it is, what the next shot is. Setbacks get a "becomes material by" date within 7 days.</p><div class="metric"><b>Track:</b> setbacks turned into work (aim for half); ideas per week.</div></div>
-      <div class="card"><span class="n">3</span><h3>Subtract</h3><p>Archive at least half your posts. One job per platform: notebook, gallery wall, studio. Post nothing that needs explaining.</p><div class="metric"><b>Track:</b> engagement per post; time on apps; "feels like me" 1–10.</div></div>
-      <div class="card"><span class="n">4</span><h3>Direct, don't execute</h3><p>One project, a one-page brief, someone else does a part. Give exact direction, not vibes.</p><div class="metric"><b>Track:</b> output; match to vision 1–10; hours saved; would they work with you again.</div></div>
-      <div class="card"><span class="n">5</span><h3>Taste gap and public intent</h3><p>Each "I hate this" gets one line: what I'd do now. Say one ambitious goal out loud, with a date.</p><div class="metric"><b>Track:</b> every hate has a next step; shipped by the date or not.</div></div>
+      <div class="card"><span class="n px">1</span><h3>The pause</h3><p>Use the timer above before any decision that matters. Then pick leave, change or accept.</p><div class="metric"><b>Track:</b> reactivity 1–10 daily; regretted decisions per week.</div></div>
+      <div class="card"><span class="n px">2</span><h3>Edit your life nightly</h3><p>Five minutes: what happened, what scene it is, what the next shot is. Setbacks get a "becomes material by" date within 7 days.</p><div class="metric"><b>Track:</b> setbacks turned into work (aim for half); ideas per week.</div></div>
+      <div class="card"><span class="n px">3</span><h3>Subtract</h3><p>Archive at least half your posts. One job per platform: notebook, gallery wall, studio. Post nothing that needs explaining.</p><div class="metric"><b>Track:</b> engagement per post; time on apps; "feels like me" 1–10.</div></div>
+      <div class="card"><span class="n px">4</span><h3>Direct, don't execute</h3><p>One project, a one-page brief, someone else does a part. Give exact direction, not vibes.</p><div class="metric"><b>Track:</b> output; match to vision 1–10; hours saved; would they work with you again.</div></div>
+      <div class="card"><span class="n px">5</span><h3>Taste gap and public intent</h3><p>Each "I hate this" gets one line: what I'd do now. Say one ambitious goal out loud, with a date.</p><div class="metric"><b>Track:</b> every hate has a next step; shipped by the date or not.</div></div>
     </div>
     <p class="note">Week one is baseline: measure only, change nothing. Compare day 30 against it.</p>
   </div>
@@ -133,5 +158,23 @@ h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;font-wei
       <li><b>Precarity as a lifestyle</b><span>The storage unit is not the art.</span></li>
     </ul>
     <p class="closing">Point the philosophy at yourself, never at other people.</p>
+    <p class="sig">This is not Edward.. it's your version.</p>
   </div>
 </section>
+
+<script>
+{
+  const D=90;let left=D,iv=null;
+  const clock=document.getElementById("clock"),btn=document.getElementById("start"),st=document.getElementById("status"),hud=document.getElementById("hud");
+  const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const stop=()=>{clearInterval(iv);iv=null};
+  const draw=()=>{clock.textContent=fmt(left)};
+  btn.addEventListener("click",()=>{
+    if(iv){stop();btn.textContent="Resume";st.textContent="Paused.";return}
+    if(left===0){left=D;hud.classList.remove("done")}
+    btn.textContent="Stop";st.textContent="Breathe. Notice the urge without acting on it.";
+    iv=setInterval(()=>{left--;draw();if(left<=0){stop();btn.textContent="Start again";hud.classList.add("done");st.textContent="Time. Now choose: leave it, change it, or accept it."}},1000);
+  });
+  document.getElementById("reset").addEventListener("click",()=>{stop();left=D;draw();btn.textContent="Start pause";st.textContent="";hud.classList.remove("done")});
+}
+</script>

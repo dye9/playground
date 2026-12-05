@@ -1,80 +1,99 @@
 <title>Marketing Field Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work you'll come back to: a field guide, dense but calm
-   IDEA the same gallery handout as the operating card, now a full exhibition guide with worksheets
-   PICTURE the route: voice → name → list → moment → door, each station a large labeled block
-   COLOUR pure white, near-black ink, gallery red for the one thing that matters at each step
-   TYPE Archivo Narrow for heads and numbers, Inter for text
-   LAYOUT laptop: title row, route full width, then sections with text beside worksheet; phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#dcdcdc,#2e2e2e);--panel:light-dark(#f4f4f4,#1b1b1b);--red:light-dark(#d4231a,#ff5a4e);--redsoft:light-dark(#fdeceb,#2a1514)}
+   IDEA his two worlds: light = the Body of Work gallery (white, clear plastic, wall labels); dark = his website's game room (blue-black, red HUD)
+   PICTURE the route as five game stages, voice → name → list → moment → door, the last stage lit red
+   COLOUR light: white, ink #0b0d14, cool plastic grey, red #c8102e; dark: #05070d, ice #eef0ff, lavender grey, alarm red #ff2438
+   TYPE system-ui for all reading (his site's font), Silkscreen pixel face only for stage numbers, HUD and progress at 16px+
+   LAYOUT wall-label header, sticky jump bar, stage strip full width, then text beside worksheet; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#05070d);--ink:light-dark(#0b0d14,#eef0ff);--soft:light-dark(#555a6e,#a9afcc);--line:light-dark(#e1e3ec,#1e2233);--panel:light-dark(#f3f4f8,#0c1020);--red:light-dark(#c8102e,#ff2438);--redsoft:light-dark(#fcebed,#1a0a10);--onred:light-dark(#ffffff,#05070d)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
 .band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
 .band.top{border-top:0}
 .wrap{max-width:1120px;margin:0 auto}
-h1,h2,h3,.n,.st b{font-family:"Archivo Narrow",Inter,sans-serif}
-h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
-h2{font-size:30px;line-height:1.1;letter-spacing:-.01em;margin:0 0 6px;font-weight:600}
-h3{font-size:20px;line-height:1.2;margin:0 0 6px;font-weight:600}
+.px{font-family:Silkscreen,ui-monospace,monospace;letter-spacing:.02em}
+h1{font-size:clamp(32px,5.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;line-height:1.25;margin:0 0 6px;font-weight:700}
 p{margin:0 0 10px}
-.sub{color:var(--soft);max-width:62ch;margin-top:10px}
+a{color:var(--ink);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .lead{color:var(--soft);max-width:66ch;margin-bottom:18px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);vertical-align:middle;margin-right:8px}
-.small{font-size:14px;color:var(--soft)}
-/* route */
-.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:26px;border:1.5px solid var(--ink)}
-.st{padding:16px 14px 18px;border-right:1.5px solid var(--ink);position:relative;display:flex;flex-direction:column;gap:6px}
-.st:last-child{border-right:0;background:var(--redsoft)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);vertical-align:-1px;margin-right:8px}
+.label{border-left:3px solid var(--ink);padding:2px 0 2px 16px}
+.label p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.label p b{color:var(--ink);font-weight:600}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px}
+.intro{max-width:66ch;margin:16px 0 0;color:var(--soft)}
+/* sticky jump bar */
+.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.jump nav{max-width:1120px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.jump a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;min-height:40px;display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:var(--panel);white-space:nowrap}
+.jump a:hover{border-color:var(--ink)}
+/* stages */
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:24px;list-style:none;padding:0}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;position:relative}
 .st .n{font-size:15px;color:var(--soft)}
-.st b{font-size:26px;line-height:1.05}
+.st b{font-size:22px;line-height:1.1}
 .st span{font-size:14px;color:var(--soft)}
 .st i{font-style:normal;font-size:14px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
-.st:not(:last-child)::after{content:"";position:absolute;right:-9px;top:26px;width:16px;height:16px;background:var(--bg);border-top:1.5px solid var(--ink);border-right:1.5px solid var(--ink);transform:rotate(45deg);z-index:1}
-.routenote{margin-top:12px;font-size:15px;max-width:70ch}
-/* two-col sections */
+.st.door{background:var(--red);border-color:var(--red);color:var(--onred)}
+.st.door .n,.st.door span{color:var(--onred);opacity:.85}
+.st.door i{border-color:color-mix(in srgb,var(--onred) 40%,transparent)}
+.meter{display:flex;gap:3px;margin-top:10px}
+.meter i{flex:1;height:8px;background:var(--line)}
+.meter i.on{background:var(--ink)}
+.meter i.red{background:var(--red)}
+.routenote{margin-top:12px;font-size:15px;max-width:72ch}
+/* two-col */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
-.sheet{background:var(--panel);padding:18px}
+.sheet{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:4px}
 .sheet h3{margin-bottom:10px}
 .field{margin-bottom:12px}
 .field label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
-.field textarea,.field input{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 10px;resize:vertical}
+.field textarea,.field input{width:100%;font:16px/1.4 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;resize:vertical}
 .field textarea:focus,.field input:focus{outline:2px solid var(--red);outline-offset:1px}
 .field .eg{font-size:13px;color:var(--soft);margin-top:3px}
+.saved{font-size:13px;color:var(--soft);margin:0}
 ul.clean{list-style:none;margin:0;padding:0}
 ul.clean li{padding:10px 0;border-top:1px solid var(--line)}
 ul.clean li b{display:block}
 ul.clean li span{color:var(--soft);font-size:15px}
-/* ratio bar */
-.ratio{display:flex;height:54px;border:1.5px solid var(--ink);margin:14px 0 8px}
-.ratio div{display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden}
-.r1{flex:7;background:var(--panel)}
-.r2{flex:2;border-left:1.5px solid var(--ink)}
-.r3{flex:1;border-left:1.5px solid var(--ink);background:var(--red);color:#fff;justify-content:center}
-.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px}
-.legend b{display:block;font-size:15px}
+/* ratio */
+.ratio{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:14px 0 10px}
+.ratio i{height:44px;background:var(--panel);border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.ratio i.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ratio i.d{background:var(--red);border-color:var(--red);color:var(--onred)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:15px}
+.legend b{display:block}
+.legend span{color:var(--soft)}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 10px;border-top:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:10px;border-top:1px solid var(--line);vertical-align:top}
 th{font-weight:600;border-top:1.5px solid var(--ink)}
-td.t{white-space:nowrap;font-family:"Archivo Narrow",Inter,sans-serif;font-size:18px;font-weight:600}
+td.t{white-space:nowrap;font-size:15px;color:var(--red)}
 /* checklist */
-.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.wk{border:1px solid var(--line);padding:16px}
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wk{border:1px solid var(--line);border-radius:4px;padding:16px}
 .wk h3 span{color:var(--soft);font-weight:500;font-size:16px}
-.wk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
-.wk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.wk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+.wk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--red);flex:none}
 .wk input:checked+span{color:var(--soft);text-decoration:line-through}
-.prog{display:flex;align-items:center;gap:12px;margin:0 0 16px}
-.bar{flex:1;height:10px;background:var(--panel);border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
-.prog b{white-space:nowrap;font-family:"Archivo Narrow",Inter,sans-serif;font-size:20px}
-button{font:600 15px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+.segs{flex:1 1 220px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.segs i{height:14px;background:var(--line)}
+.segs i.on{background:var(--red)}
+.prog b{white-space:nowrap;font-size:18px}
+button{font:600 15px system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}
 button:hover{background:var(--panel)}
 /* don't */
 .dont{background:var(--redsoft)}
@@ -82,39 +101,51 @@ button:hover{background:var(--panel)}
 .dlist li{padding-left:24px;position:relative}
 .dlist li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--red)}
 .dlist span{display:block;font-size:15px;color:var(--soft)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
-.card{border:1px solid var(--line);padding:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:4px;padding:16px}
 .card p{font-size:15px;margin:0}
-@media(max-width:860px){.route{grid-template-columns:minmax(0,1fr)}.st{border-right:0;border-bottom:1.5px solid var(--ink)}.st:last-child{border-bottom:0}.st:not(:last-child)::after{right:auto;left:22px;top:auto;bottom:-9px;transform:rotate(135deg)}.two{grid-template-columns:minmax(0,1fr)}.weeks{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.legend{grid-template-columns:minmax(0,1fr)}.ratio div{font-size:13px;padding:0 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px}}
+.sig{margin:18px 0 0;color:var(--soft);font-size:14px}
+@media(max-width:860px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.st.door{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}.weeks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.legend{grid-template-columns:minmax(0,1fr)}.ratio i{height:36px;font-size:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;flex:none}}
 </style>
 
 <section class="band top">
   <div class="wrap">
-    <h1>Marketing field guide</h1>
-    <p class="sub">A system you can run every week, built from how Edward works and adapted for you. The core idea: plan how people will find the work while you make it, not after. Fill in the worksheets; your notes stay saved in this browser.</p>
-
-    <div class="route" aria-label="The route: voice, name, list, moment, door">
-      <div class="st"><span class="n">Step 1</span><b>Voice</b><span>Posts that sound like you, not ads.</span><i>Gets reach</i></div>
-      <div class="st"><span class="n">Step 2</span><b>Name</b><span>A named style people can copy and tag.</span><i>Spreads without you</i></div>
-      <div class="st"><span class="n">Step 3</span><b>List</b><span>Text or email list you own.</span><i>Keeps the people</i></div>
-      <div class="st"><span class="n">Step 4</span><b>Moment</b><span>A room or event made to be filmed.</span><i>Turns fans into a story</i></div>
-      <div class="st"><span class="n">Step 5</span><b>Door</b><span>Something to buy, attend or join.</span><i>Turns attention into income</i></div>
+    <div class="head">
+      <div class="label">
+        <h1>Marketing field guide</h1>
+        <p><b>A weekly system adapted from Edward King Bass IV</b>, rebuilt for you</p>
+        <p>Worksheets, a launch plan and a 30-day checklist, 2026</p>
+      </div>
+      <a href="https://claude.ai/artifact/4AzkXvLKkDn3Jk9PG2VoHw">← Operating card</a>
     </div>
-    <p class="routenote">Every piece of work should move someone one step to the right. Edward is elite at steps 1, 2 and 4, early on 3, and weakest at 5. <b>Build the door from day one.</b></p>
+    <p class="intro">Plan how people will find the work while you make it, not after. Your worksheet answers and ticks save automatically in this browser.</p>
+
+    <ol class="route" aria-label="The route, five stages">
+      <li class="st"><span class="n px">Stage 1</span><b>Voice</b><span>Posts that sound like you, not ads.</span><i>Gets reach</i></li>
+      <li class="st"><span class="n px">Stage 2</span><b>Name</b><span>A named style people copy and tag.</span><i>Spreads without you</i></li>
+      <li class="st"><span class="n px">Stage 3</span><b>List</b><span>A text or email list you own.</span><i>Keeps the people</i></li>
+      <li class="st"><span class="n px">Stage 4</span><b>Moment</b><span>A room or event made to be filmed.</span><i>Turns fans into a story</i></li>
+      <li class="st door"><span class="n px">Stage 5</span><b>Door</b><span>Something to buy, attend or join.</span><i>Turns attention into income</i></li>
+    </ol>
+    <p class="routenote">Every piece of work should move someone one stage to the right. Edward is elite at stages 1, 2 and 4, early on 3, weakest at 5. <b>Build your door from day one.</b></p>
   </div>
 </section>
 
-<section class="band">
+<div class="jump"><nav aria-label="Jump to section">
+  <a href="#position">1 Position</a><a href="#list">2 List</a><a href="#posting">3 Posting</a><a href="#launch">4 Launch</a><a href="#moment">5 Moment</a><a href="#ai">6 AI</a><a href="#numbers">7 Numbers</a><a href="#days">8 30 days</a><a href="#never">Never</a>
+</nav></div>
+
+<section class="band" id="position">
   <div class="wrap two">
     <div>
       <h2>1. Decide where you stand</h2>
       <p class="lead">Positioning comes first. Edward moved from "meme rapper" to "artist with gallery shows" by dressing as the category he wanted before anyone gave it to him.</p>
       <ul class="clean">
-        <li><b>Pick a category one step up</b><span>Not where you are, where you're going: a studio, a label, a fashion house, a gallery.</span></li>
-        <li><b>Borrow its formats</b><span>Credits ("Directed by"), numbered series, a press sheet, captions styled as labels.</span></li>
+        <li><b>Pick a category one step up</b><span>Where you're going, not where you are: a studio, a label, a fashion house, a gallery.</span></li>
+        <li><b>Borrow its formats</b><span>Credits ("Directed by"), numbered series, a press sheet, captions written as wall labels (like the headers on this page).</span></li>
         <li><b>Name your world</b><span>A name gives fans a word to tag. "Skeletrix Island" became a TikTok genre.</span></li>
-        <li><b>Hold one tension</b><span>His is "unsettling surface, peaceful intent". A tension keeps people interpreting.</span></li>
+        <li><b>Hold one tension</b><span>His is "unsettling surface, peaceful intent". This page does it too: a gallery by day, a game room by night.</span></li>
       </ul>
     </div>
     <div class="sheet">
@@ -124,17 +155,18 @@ button:hover{background:var(--panel)}
       <div class="field"><label for="p-name">Name for my world or style</label><input id="p-name" data-save></div>
       <div class="field"><label for="p-tension">My tension (surface vs. intent)</label><input id="p-tension" data-save><div class="eg">e.g. "cold visuals, warm reason"</div></div>
       <div class="field"><label for="p-formats">Three formats I'll borrow</label><textarea id="p-formats" rows="2" data-save></textarea></div>
+      <p class="saved" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="list">
   <div class="wrap two">
     <div>
       <h2>2. Own the line to your people</h2>
       <p class="lead">Platforms rent you your audience. A list is yours. Edward posted a phone number because "if Instagram bans me, I can still talk to people."</p>
       <ul class="clean">
-        <li><b>Choose one channel</b><span>Texts (Laylo, Community) or email (Substack, Beehiiv). Texts get read far more often; email is cheaper.</span></li>
+        <li><b>Choose one channel</b><span>Texts (Laylo, Community) or email (Substack, Beehiiv). Texts get read far more often; email costs less.</span></li>
         <li><b>Put the link everywhere</b><span>Every bio, every video description, every flyer, every show.</span></li>
         <li><b>Give first</b><span>Subscribers get something real: early access, an unreleased piece, the address for a show.</span></li>
         <li><b>Write like a friend</b><span>Short, personal, at most weekly. Ask a question so people reply.</span></li>
@@ -145,53 +177,54 @@ button:hover{background:var(--panel)}
       <div class="field"><label for="l-tool">Channel and tool</label><input id="l-tool" data-save></div>
       <div class="field"><label for="l-give">What subscribers get first</label><textarea id="l-give" rows="2" data-save></textarea></div>
       <div class="field"><label for="l-where">Where the link goes this week</label><textarea id="l-where" rows="2" data-save></textarea></div>
-      <div class="field"><label for="l-goal">Subscriber goal for day 30</label><input id="l-goal" data-save></div>
+      <div class="field"><label for="l-goal">Subscriber goal for day 30</label><input id="l-goal" data-save inputmode="numeric"></div>
+      <p class="saved" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="posting">
   <div class="wrap">
     <h2>3. The weekly posting system</h2>
-    <p class="lead">His biggest post (14.2M views) was a joke in his own voice. His announcements get the least engagement. Voice builds the reach that announcements use.</p>
-    <div class="ratio" aria-label="Ratio: 7 voice, 2 proof, 1 announcement">
-      <div class="r1">7 voice</div><div class="r2">2 proof</div><div class="r3">1</div>
+    <p class="lead">His biggest post (14.2M views) was a joke in his own voice. His announcements get the least engagement. Voice builds the reach that announcements spend.</p>
+    <div class="ratio" aria-label="Out of 10 posts: 7 voice, 2 proof, 1 door">
+      <i>voice</i><i>voice</i><i>voice</i><i>voice</i><i>voice</i><i>voice</i><i>voice</i><i class="p">proof</i><i class="p">proof</i><i class="d">door</i>
     </div>
     <div class="legend">
-      <div><b>Voice (7 of 10)</b>Thoughts, jokes, opinions, what you noticed today. Unfiltered, short.</div>
-      <div><b>Proof (2 of 10)</b>Work in progress, process, you on camera. Proof a real person made it.</div>
-      <div><b>Door (1 of 10)</b>The ask: join the list, buy, come to the show. One clear link.</div>
+      <div><b>Voice, 7 of 10</b><span>Thoughts, jokes, opinions, what you noticed today. Unfiltered and short.</span></div>
+      <div><b>Proof, 2 of 10</b><span>Work in progress, process, you on camera. Proof a real person made it.</span></div>
+      <div><b>Door, 1 of 10</b><span>The ask: join the list, buy, come to the show. One clear link.</span></div>
     </div>
     <div class="grid3" style="margin-top:22px">
       <div class="card"><h3>Give each platform one job</h3><p>Edward: X is the notebook, Instagram the gallery wall, YouTube the studio and box office. Decide yours and don't mix them.</p></div>
-      <div class="card"><h3>Subtract</h3><p>Archive what's weak or off-brand. Leave one thing per launch unexplained. Scarcity reads as value, and mystery makes people go looking.</p></div>
-      <div class="card"><h3>Don't defend</h3><p>Let criticism sit, or share it with a light touch. Arguing back makes the drama yours. Calm reads as confidence.</p></div>
+      <div class="card"><h3>Subtract</h3><p>Archive what's weak or off-brand. Leave one thing per launch unexplained. Scarcity reads as value; mystery makes people go looking.</p></div>
+      <div class="card"><h3>Don't defend</h3><p>Let criticism sit, or share it lightly. Arguing back makes the drama yours. Calm reads as confidence.</p></div>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="launch">
   <div class="wrap">
     <h2>4. Launch playbook</h2>
-    <p class="lead">Edward announces the big vision early and drops the actual release with little warning. Combine both: a long, public intent, then a short, sharp release window.</p>
+    <p class="lead">Edward announces the big vision early and drops the actual release with little warning. Combine both: a long public intent, then a short, sharp release window.</p>
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>When</th><th>Do this</th><th>Why</th></tr></thead>
         <tbody>
-          <tr><td class="t" data-l="When">Months out</td><td data-l="Do">Say the big goal publicly, with a date or place.</td><td data-l="Why">Recruits collaborators, commits you.</td></tr>
-          <tr><td class="t" data-l="When">While making</td><td data-l="Do">Write the one-page "how people meet this" brief: hook, format, participation, clips, door.</td><td data-l="Why">Marketing is designed in, not added.</td></tr>
-          <tr><td class="t" data-l="When">−14 days</td><td data-l="Do">Tell the list first. Give them early access or a code.</td><td data-l="Why">Rewards owners of the line.</td></tr>
-          <tr><td class="t" data-l="When">−7 days</td><td data-l="Do">One mysterious public teaser. No explanation.</td><td data-l="Why">Curiosity gap.</td></tr>
-          <tr><td class="t" data-l="When">Day 0</td><td data-l="Do">Release. Break one standard format (every piece as a single, one image per piece, a hunt).</td><td data-l="Why">The format becomes the story.</td></tr>
-          <tr><td class="t" data-l="When">+1 to 7 days</td><td data-l="Do">The moment: a pop-up, live room, or participatory piece. Film everything.</td><td data-l="Why">A hundred people attend, thousands watch.</td></tr>
-          <tr><td class="t" data-l="When">+30 days</td><td data-l="Do">Cut the best footage into new posts. Review the numbers.</td><td data-l="Why">One launch feeds a month.</td></tr>
+          <tr><td class="t px" data-l="When">Months out</td><td data-l="Do">Say the big goal publicly, with a date or place.</td><td data-l="Why">Recruits collaborators, commits you.</td></tr>
+          <tr><td class="t px" data-l="When">Making</td><td data-l="Do">Write the one-page "how people meet this" brief: hook, format, participation, clips, door.</td><td data-l="Why">Marketing is designed in, not added.</td></tr>
+          <tr><td class="t px" data-l="When">−14 days</td><td data-l="Do">Tell the list first. Give them early access or a code.</td><td data-l="Why">Rewards the people who own the line.</td></tr>
+          <tr><td class="t px" data-l="When">−7 days</td><td data-l="Do">One mysterious public teaser. No explanation.</td><td data-l="Why">Curiosity gap.</td></tr>
+          <tr><td class="t px" data-l="When">Day 0</td><td data-l="Do">Release. Break one standard format (every piece as a single, one image per piece, a hunt).</td><td data-l="Why">The format becomes the story.</td></tr>
+          <tr><td class="t px" data-l="When">+1–7 days</td><td data-l="Do">The moment: a pop-up, live room or participatory piece. Film everything.</td><td data-l="Why">A hundred attend, thousands watch.</td></tr>
+          <tr><td class="t px" data-l="When">+30 days</td><td data-l="Do">Cut the best footage into new posts. Review the numbers.</td><td data-l="Why">One launch feeds a month.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="moment">
   <div class="wrap two">
     <div>
       <h2>5. Design the moment</h2>
@@ -211,52 +244,53 @@ button:hover{background:var(--panel)}
       <div class="field"><label for="m-shot">The shot everyone will share</label><input id="m-shot" data-save></div>
       <div class="field"><label for="m-door">The door at the exit</label><input id="m-door" data-save></div>
       <div class="field"><label for="m-date">Date and place</label><input id="m-date" data-save></div>
+      <p class="saved" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="ai">
   <div class="wrap">
     <h2>6. AI for speed, you for proof</h2>
-    <p class="lead">When anyone can generate content, content stops being scarce. What stays scarce: taste, story, trust, a direct line, and being physically present. Edward used AI while it was strange, then moved to self-timer photos and live rooms.</p>
+    <p class="lead">When anyone can generate content, content stops being scarce. What stays scarce: taste, story, trust, a direct line, being physically present. Edward used AI while it was strange, then moved to self-timer photos and live rooms.</p>
     <div class="grid3">
       <div class="card"><h3>Use AI for</h3><p>Drafting ideas, mood boards, variations, captions to rewrite, scheduling, transcribing, cutting clips, research.</p></div>
       <div class="card"><h3>Keep human</h3><p>The final call on what ships, your face and voice, live moments, handmade details, replies to your list.</p></div>
-      <div class="card"><h3>The test</h3><p>Before posting, ask: could anyone with the same tool make this in a minute? If yes, add what only you have.</p></div>
+      <div class="card"><h3>The test</h3><p>Before posting: could anyone with the same tool make this in a minute? If yes, add what only you have.</p></div>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="numbers">
   <div class="wrap">
     <h2>7. The numbers to watch</h2>
-    <p class="lead">Check every Sunday, about 10 minutes. Take one baseline week before changing anything.</p>
+    <p class="lead">Every Sunday, about 10 minutes. Take one baseline week before changing anything.</p>
     <div class="scroll">
       <table class="stack">
-        <thead><tr><th>Number</th><th>Step</th><th>What it tells you</th></tr></thead>
+        <thead><tr><th>Number</th><th>Stage</th><th>What it tells you</th></tr></thead>
         <tbody>
-          <tr><td data-l="Number"><b>Engagement per post</b></td><td data-l="Step">Voice</td><td data-l="Tells you">Is the voice landing? (Per post, not total.)</td></tr>
-          <tr><td data-l="Number"><b>Copies or tags of your name</b></td><td data-l="Step">Name</td><td data-l="Tells you">Is the style spreading without you?</td></tr>
-          <tr><td data-l="Number"><b>New subscribers</b></td><td data-l="Step">List</td><td data-l="Tells you">Is attention being kept?</td></tr>
-          <tr><td data-l="Number"><b>Reply or open rate</b></td><td data-l="Step">List</td><td data-l="Tells you">Do they still care?</td></tr>
-          <tr><td data-l="Number"><b>Clip views ÷ attendance</b></td><td data-l="Step">Moment</td><td data-l="Tells you">Did the room become content?</td></tr>
-          <tr><td data-l="Number"><b>Sales, bookings, tickets</b></td><td data-l="Step">Door</td><td data-l="Tells you">Is attention turning into a living?</td></tr>
+          <tr><td data-l="Number"><b>Engagement per post</b></td><td data-l="Stage">Voice</td><td data-l="Tells you">Is the voice landing? (Per post, not total.)</td></tr>
+          <tr><td data-l="Number"><b>Copies or tags of your name</b></td><td data-l="Stage">Name</td><td data-l="Tells you">Is the style spreading without you?</td></tr>
+          <tr><td data-l="Number"><b>New subscribers</b></td><td data-l="Stage">List</td><td data-l="Tells you">Is attention being kept?</td></tr>
+          <tr><td data-l="Number"><b>Reply or open rate</b></td><td data-l="Stage">List</td><td data-l="Tells you">Do they still care?</td></tr>
+          <tr><td data-l="Number"><b>Clip views ÷ attendance</b></td><td data-l="Stage">Moment</td><td data-l="Tells you">Did the room become content?</td></tr>
+          <tr><td data-l="Number"><b>Sales, bookings, tickets</b></td><td data-l="Stage">Door</td><td data-l="Tells you">Is attention turning into a living?</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="days">
   <div class="wrap">
     <h2>8. Your first 30 days</h2>
     <p class="lead">Tick as you go. Progress stays in this browser.</p>
-    <div class="prog"><div class="bar"><i id="pbar"></i></div><b id="pnum">0 of 20</b><button id="reset" type="button">Reset</button></div>
+    <div class="prog"><div class="segs" id="segs" aria-hidden="true"></div><b class="px" id="pnum">0/20</b><button id="reset" type="button">Reset</button></div>
     <div class="weeks" id="weeks"></div>
   </div>
 </section>
 
-<section class="band dont">
+<section class="band dont" id="never">
   <div class="wrap">
     <h2><span class="dot"></span>Never do these</h2>
     <ul class="dlist">
@@ -266,6 +300,7 @@ button:hover{background:var(--panel)}
       <li><b>Burn collaborators publicly</b><span>Your network is your distribution.</span></li>
       <li><b>Chase reach with no door</b><span>Attention that leads nowhere is the gap in his record. Close it in yours.</span></li>
     </ul>
+    <p class="sig">This is not a strategy deck.. it's a weekly habit.</p>
   </div>
 </section>
 
@@ -279,17 +314,21 @@ button:hover{background:var(--panel)}
   ];
   const KEY="mfg-checks",FKEY="mfg-fields";
   const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
-  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
   const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let checks=load(KEY);
-  const box=document.getElementById("weeks");
-  box.innerHTML=weeks.map((w,i)=>`<div class="wk"><h3>${w.t} <span>${w.s}</span></h3>${w.items.map((it,j)=>{const id=`c${i}-${j}`;return `<label for="${id}"><input type="checkbox" id="${id}" ${checks[id]?"checked":""}><span>${esc(it)}</span></label>`}).join("")}</div>`).join("");
+  const box=document.getElementById("weeks"),segs=document.getElementById("segs");
   const total=weeks.reduce((a,w)=>a+w.items.length,0);
-  const upd=()=>{const n=Object.values(checks).filter(Boolean).length;document.getElementById("pnum").textContent=`${n} of ${total}`;document.getElementById("pbar").style.width=(n/total*100)+"%"};
+  segs.innerHTML="<i></i>".repeat(total);
+  box.innerHTML=weeks.map((w,i)=>`<div class="wk"><h3>${w.t} <span>${w.s}</span></h3>${w.items.map((it,j)=>{const id=`c${i}-${j}`;return `<label for="${id}"><input type="checkbox" id="${id}" ${checks[id]?"checked":""}><span>${esc(it)}</span></label>`}).join("")}</div>`).join("");
+  const upd=()=>{const n=Object.values(checks).filter(Boolean).length;document.getElementById("pnum").textContent=`${n}/${total}`;[...segs.children].forEach((s,k)=>s.classList.toggle("on",k<n))};
   box.addEventListener("change",e=>{if(e.target.type==="checkbox"){checks[e.target.id]=e.target.checked;save(KEY,checks);upd()}});
   document.getElementById("reset").addEventListener("click",()=>{checks={};save(KEY,checks);box.querySelectorAll("input").forEach(i=>i.checked=false);upd()});
   upd();
-  let fields=load(FKEY);
-  document.querySelectorAll("[data-save]").forEach(el=>{if(fields[el.id])el.value=fields[el.id];el.addEventListener("input",()=>{fields[el.id]=el.value;save(FKEY,fields)})});
+  let fields=load(FKEY),timer=null;
+  document.querySelectorAll("[data-save]").forEach(el=>{
+    if(fields[el.id])el.value=fields[el.id];
+    el.addEventListener("input",()=>{fields[el.id]=el.value;const ok=save(FKEY,fields);const note=el.closest(".sheet").querySelector(".saved");clearTimeout(timer);timer=setTimeout(()=>{note.textContent=ok?"Saved in this browser.":"Couldn't save here; copy your notes somewhere safe."},400)});
+  });
 }
 </script>
