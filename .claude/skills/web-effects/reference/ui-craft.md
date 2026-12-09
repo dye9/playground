@@ -37,6 +37,16 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 - **Buttons say what happens** ("Send message", "Create account"), never "Submit".
 - **Labels above fields.** Placeholders vanish on typing, so they're hints at most, never the label.
 
+## Feel & trust
+- **Speed is UX:** respond to every tap within ~100 ms (pressed state, optimistic update); show a skeleton
+  shaped like the real content past ~300 ms; never a blank screen. Reserve space for images/fonts (no layout shift).
+- **Errors build trust when they're specific:** say what happened, keep the user's input, give the fix
+  ("Card declined. Try another card or check the expiry date."), place the message next to the field. Never blame the user.
+- **Micro-animations are short and purposeful:** 120–250 ms, ease-out, on state changes only (press, toggle,
+  success); honour `prefers-reduced-motion`.
+- **Less on screen:** one job per view; progressive disclosure for the rest.
+- **Show people their own numbers** (progress, streaks, stats) in dashboards and games; it's the most-read content.
+
 ## Conversion
 - **Landing-page primary CTA should feel unmistakably dominant:** size *and* contrast, isolation (space around it)
   and position. Only one primary per view.
