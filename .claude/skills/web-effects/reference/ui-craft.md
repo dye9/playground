@@ -47,6 +47,18 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 - **Less on screen:** one job per view; progressive disclosure for the rest.
 - **Show people their own numbers** (progress, streaks, stats) in dashboards and games; it's the most-read content.
 
+## Polish details (the "make it pop" vocabulary)
+- **Type:** big headlines get negative tracking (≈ -0.01 to -0.03em), small caps/labels get positive;
+  keep `font-kerning: normal`; no widows/orphans (`text-wrap: balance` on headings, `pretty` on paragraphs);
+  body line length 45–75ch; pick fonts with a generous x-height for small UI text.
+- **Optical center:** visually center icons/play triangles/text in pills by eye, nudging slightly up/right; math center looks low.
+- **Touch & safe areas:** targets ≥ 44×44px (pad the hit area, not the icon); respect `env(safe-area-inset-*)` on full-bleed mobile.
+- **Affordance:** things that act look actionable (fill, border, cursor, pressed state); things that don't, don't.
+- **Motion:** origin-aware (menus/popovers grow from the trigger: `transform-origin` at the anchor);
+  interruptible (CSS transitions or springs, never fixed keyframes for hover/toggle, so reversing mid-way is smooth);
+  stagger list items 20–40ms, cap the total ≈ 300ms; shared-element transitions (View Transitions API) for card → detail.
+- **Combo box over a long `<select>`:** type-to-filter for 10+ options (countries, fonts).
+
 ## Conversion
 - **Landing-page primary CTA should feel unmistakably dominant:** size *and* contrast, isolation (space around it)
   and position. Only one primary per view.
