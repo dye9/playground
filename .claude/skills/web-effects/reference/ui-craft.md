@@ -40,6 +40,12 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 ## Feel & trust
 - **Speed is UX:** respond to every tap within ~100 ms (pressed state, optimistic update); show a skeleton
   shaped like the real content past ~300 ms; never a blank screen. Reserve space for images/fonts (no layout shift).
+- **Feels-fast checklist:** show cached data first, refresh behind it (stale-while-revalidate); blurred/dominant-colour
+  image placeholders; debounce search ~200ms and abort old requests so stale results never overwrite new ones;
+  `srcset`/`sizes` + AVIF/WebP so phones never get desktop images; prefetch the next page on hover/`touchstart`;
+  preload the main font with a size-matched fallback (`size-adjust`) so text doesn't jump; virtualize lists only
+  past ~500 rows (it breaks Ctrl+F); fire on `pointerdown` only for tabs/menus/selection, never for destructive or
+  draggable actions (people press, then drag away to cancel).
 - **Errors build trust when they're specific:** say what happened, keep the user's input, give the fix
   ("Card declined. Try another card or check the expiry date."), place the message next to the field. Never blame the user.
 - **Micro-animations are short and purposeful:** 120–250 ms, ease-out, on state changes only (press, toggle,
