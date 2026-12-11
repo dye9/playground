@@ -45,6 +45,10 @@ State the pick with a one-line reason tied to the brief. Switching later is norm
 - Reuse the house visuals when they fit: `web-effects` (Paper Shaders, R3F), `line-art`, the voxel
   technique in `qr-anamorph`. SFX: `sound-design` skill (earshot: game set, takes, levels). Music: ACE-Step 1.5 locally (bookmarked).
   3D: `threejs-ref` (r186 topics). Trailers: `video` skill (HTML → MP4).
+- Realistic/organic 3D models (animals, characters, props): don't hand-code them in three.js. Generate a 4-view
+  turnaround (front, left, back, right; same lighting, plain background) with an image model, then Krea
+  `generate_3d` with `tripo/h3.5` (multiview, GLB; quote first with `preflight`). Hunyuan3D 3.6 / Meshy 7.5 also take
+  4 views. Rig-ready low-poly: `tripo/p2` (quads, FBX). Rigging is a separate step. Costs the user's credits: ask first.
 
 - Menus and HUD: apply `.claude/skills/web-effects/reference/ui-craft.md` where it serves the game's style
   (contrast, hierarchy, tabular digits for scores and timers); style follows the game world first.
