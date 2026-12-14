@@ -29,6 +29,7 @@ Add to this list when tool-scout approves a new effects library, instead of crea
 **Before launch:** `reference/launch-checklist.md` (legal, privacy, cookies, accessibility, asset rights; by what the site does).
 **Polish pass:** before shipping any UI, skim `reference/ui-craft.md` (spacing, type, color, form and CTA
 defaults; guidelines to bend on purpose, not rules).
+**Generated images** (heroes, stickers, cutouts, parallax layers, edits): `reference/image-prompting.md`.
 **Inspiration:** for portfolio or personal sites, read `reference/portfolio-inspo.md` (teardowns of
 award-level playful portfolios: object-metaphor heroes, physical motion, textures, playful CTAs).
 
