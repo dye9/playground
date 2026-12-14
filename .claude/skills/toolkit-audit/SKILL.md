@@ -25,6 +25,11 @@ Goal: keep Claude lean. Everything always-on has to earn its tokens. Read
 Ask: when was it last useful (check the user + git log), does it duplicate something native or
 another tool, is the upstream project still maintained (pinned version vs. latest), and is its
 description triggering at the wrong times or never?
+Also check skill/CLAUDE.md text for instructions written for older models (Anthropic, "Unhobbling agent
+harnesses", 2026-12-08): verification rituals ("double-check", review after every step), boosters
+(IMPORTANT/MUST/CRITICAL), scripted reasoning, fixed step orders where order doesn't matter, rules with no
+"when/why", mandatory sub-agents. Keep checks on *finished* work and user-approval gates. In a terminal
+session the user can also run `/doctor prompt-audit`.
 Classify: **Keep** · **Demote** (auto → manual-only, CLAUDE.md line → skill) ·
 **Trim** (shorten the description/body) · **Remove** · **Update** (bump pin).
 
