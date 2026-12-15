@@ -9,7 +9,7 @@ argument-hint: "<reel/TikTok/repo URL or tool name>"
 Goal: a fast, honest verdict. Most feed tools are **Skip** or **Bookmark**. Saying no is the main
 value of this skill. Hype isn't evidence; the primary source is.
 
-Before scoring, read only the **profile** at the top of `.claude/toolkit/registry.md` (`sed -n 1,16p`)
+Before scoring, read only the **profile** at the top of `.claude/toolkit/registry.md` (in dye9/playground) (`sed -n 1,16p`)
 and `grep -i` the registry for the tool's name/repo to see if it was already evaluated (then update that row).
 Don't load the whole ledger: it grows with every entry.
 
@@ -42,7 +42,7 @@ python/grep instead of reading it whole. Use the transcript call only when the c
 - **Safety:** what the install runs, network calls, telemetry, credentials it wants, permissions
   it requests (MCP servers and hooks run code with your access). Unmaintained, very new, or
   "paste this curl | bash" = red flags.
-  **Before installing any skill/plugin/MCP, scan it:** `bash .claude/skills/tool-scout/scripts/scan.sh <github-url-of-the-installed-folder>`
+  **Before installing any skill/plugin/MCP, scan it:** `bash ${CLAUDE_SKILL_DIR}/scripts/scan.sh <github-url-of-the-installed-folder>`
   (NVIDIA SkillSpector, offline). Target only what gets installed (`/tree/main/skills/<name>`); whole-repo
   scans flag tests and benchmarks. Read each HIGH/CRITICAL line: warnings in docs are common false alarms.
 - **"Token-saving" / prompt hacks:** check whether the claim is real for current Claude. Common myths:
@@ -88,9 +88,9 @@ Rules: keep descriptions tight and put details in the skill body or reference fi
 load on use. Pin versions. Never vendor a whole repo when a pinned install works. Test it once
 for real before committing. Tiers A–D can be done directly. **Ask before** E/F, anything that
 needs credentials, hooks, or permission changes, or anything flagged in Safety.
-Skills live in `.claude/skills/<name>/` in this repo (the cloud container is wiped, so they have
-to be committed). They only load in new sessions after merging to the default branch, so say so
-and offer a PR.
+Skills live in `.claude/skills/<name>/` in dye9/playground and ship as the `creative-toolkit` plugin: list a
+new one in `.claude-plugin/marketplace.json` and use `${CLAUDE_SKILL_DIR}` paths (`python3 scripts/check.py`
+catches both). They load after the PR merges: new sessions here, and other repos after a plugin update.
 
 ## 6. Log it
-Add or update a row in `.claude/toolkit/registry.md` (date, source, verdict, ROI, tier/location, note).
+Add or update a row in `.claude/toolkit/registry.md` (in dye9/playground) (date, source, verdict, ROI, tier/location, note).

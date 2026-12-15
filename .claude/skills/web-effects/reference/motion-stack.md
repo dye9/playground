@@ -25,8 +25,8 @@ exact versions (never `latest`). Evidence from teardowns: landonorris.com = thre
 
 ## In the back pocket (kept for reuse)
 - **Bencho, vendored:** `web-effects/bencho/` has all 43 blocks, 30 sounds, `tokens.css`, license and notices. `INDEX.md` lists every block with its component name, packages, props and what it does. Copy a block folder + `tokens.css`, `npm i framer-motion lucide-react`, import the component and its CSS.
-- **Working demo as a starter:** `bash .claude/skills/web-effects/bencho/starter/build.sh <out-dir>` rebuilds the 7-block interaction bench (413 KB, one HTML page, pinned deps, verified from a clean install). Copy `starter/app.tsx` to use other blocks; it includes the phone `Fit` wrapper and sound wiring.
-- **Every other library on demand:** `bash .claude/skills/web-effects/scripts/pull-component.sh <owner/repo> [name]` shallow-clones the repo into a cache, prints its license, and lists matching files (e.g. `magicuidesign/magicui marquee`, `DavidHDev/react-bits`, `imskyleen/animate-ui`, `shadcn-ui/ui`, `flohoeller/affectui`, `BoardUI/boardui`). Copy only what you need, keep the license, check Commons Clause or Pro terms first.
+- **Working demo as a starter:** `bash ${CLAUDE_SKILL_DIR}/bencho/starter/build.sh <out-dir>` rebuilds the 7-block interaction bench (413 KB, one HTML page, pinned deps, verified from a clean install). Copy `starter/app.tsx` to use other blocks; it includes the phone `Fit` wrapper and sound wiring.
+- **Every other library on demand:** `bash ${CLAUDE_SKILL_DIR}/scripts/pull-component.sh <owner/repo> [name]` shallow-clones the repo into a cache, prints its license, and lists matching files (e.g. `magicuidesign/magicui marquee`, `DavidHDev/react-bits`, `imskyleen/animate-ui`, `shadcn-ui/ui`, `flohoeller/affectui`, `BoardUI/boardui`). Copy only what you need, keep the license, check Commons Clause or Pro terms first.
 - Teardowns and recipes of the sites you liked: `portfolio-inspo.md`. Effects: `SKILL.md` catalog. Polish and launch: `ui-craft.md`, `launch-checklist.md`.
 
 ## Bencho, tested for real (2026-12-02)

@@ -69,7 +69,7 @@ The full interactive studio (also live as the artifact "Hidden Code Sculpture"):
    - `eye` (eye height in code widths): 2–4. Lower means more dramatic lean but a tighter viewing spot.
    - `h`: max column height (0.5–1.2). The sculpture must stay below EYE.
    - New shape: add `name: (x, z) => 0..1` to `shapes` (x, z span −0.5..0.5).
-2. **Verify every change:** `bash .claude/skills/qr-anamorph/scripts/verify.sh <page.html> "text=…&shape=…" <outDir>`
+2. **Verify every change:** `bash ${CLAUDE_SKILL_DIR}/scripts/verify.sh <page.html> "text=…&shape=…" <outDir>`
    must print `eyeDecoded` = the URL and `sideDecoded: null`. Look at `eye.png` and `side.png`.
    First run installs test deps into `~/.cache/qr-anamorph`.
 3. UX: the "look from above" button flies the camera to EYE (ease-out quart); an accent frame and

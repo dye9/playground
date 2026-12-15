@@ -8,7 +8,7 @@ argument-hint: "[quick | full]  (full adds discovery research)"
 # Toolkit audit: the skill doctor
 
 Goal: keep Claude lean. Everything always-on has to earn its tokens. Read
-`.claude/toolkit/registry.md` first (user profile + history).
+`.claude/toolkit/registry.md` (in dye9/playground) first (user profile + history).
 
 ## 1. Inventory and measure (estimate tokens as chars ÷ 4)
 - **Skills:** `.claude/skills/*/SKILL.md` (and `~/.claude/skills` if present). Always-on cost is
@@ -36,7 +36,7 @@ Classify: **Keep** · **Demote** (auto → manual-only, CLAUDE.md line → skill
 ## 3. Discover (full mode only, keep it tight)
 Research what's currently highest-ROI for the user's work (registry profile): official Anthropic
 skills/plugins, `SearchPlugins`/`SearchSkills`, well-maintained repos. Score candidates with the
-tool-scout rubric (`.claude/skills/tool-scout/SKILL.md` §3) and propose **at most 3**, each with
+tool-scout rubric (`${CLAUDE_SKILL_DIR}/../tool-scout/SKILL.md` §3) and propose **at most 3**, each with
 the gap it fills. "Nothing worth adding" is a valid answer.
 
 ## 4. Report, then act on approval

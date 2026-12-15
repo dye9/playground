@@ -50,7 +50,7 @@ State the pick with a one-line reason tied to the brief. Switching later is norm
   `generate_3d` with `tripo/h3.5` (multiview, GLB; quote first with `preflight`). Hunyuan3D 3.6 / Meshy 7.5 also take
   4 views. Rig-ready low-poly: `tripo/p2` (quads, FBX). Rigging is a separate step. Costs the user's credits: ask first.
 
-- Menus and HUD: apply `.claude/skills/web-effects/reference/ui-craft.md` where it serves the game's style
+- Menus and HUD: apply `${CLAUDE_SKILL_DIR}/../web-effects/reference/ui-craft.md` where it serves the game's style
   (contrast, hierarchy, tabular digits for scores and timers); style follows the game world first.
 
 ## 5. Playtest: turn sessions into decisions
@@ -64,7 +64,7 @@ Read the tuning data (costs, damage, timers, XP curves, drop rates) and the brie
 option dominates; infinite loops of resource gain) · Progression (time-to-next-reward curve, dead zones) ·
 fixes as specific number changes. Prefer a small simulation script over guessing.
 
-Before release: `.claude/skills/web-effects/reference/launch-checklist.md` (platform rules, age ratings, privacy, refunds).
+Before release: `${CLAUDE_SKILL_DIR}/../web-effects/reference/launch-checklist.md` (platform rules, age ratings, privacy, refunds).
 
 ## 7. Scope check: protect the finish line
 Compare the brief's scope with what exists or is planned. List additions not in the brief, removals, and a

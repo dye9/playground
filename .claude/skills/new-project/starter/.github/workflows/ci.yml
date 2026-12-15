@@ -1,0 +1,27 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Lint, typecheck, test, build (whichever exist)
+        if: hashFiles('package.json') != ''
+        run: |
+          for s in lint typecheck test build; do
+            if npm run | grep -qE "^  $s$"; then echo "::group::$s"; npm run "$s"; echo "::endgroup::"; fi
+          done
+      - name: No package.json yet
+        if: hashFiles('package.json') == ''
+        run: echo "Static project, nothing to build."
