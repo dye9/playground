@@ -11,6 +11,7 @@
       "strict": false,
       "description": "Skills for websites, UI/UX, brand and visual assets, games, video, sound, prompting and fixing bugs.",
       "skills": [
+        "./.claude/skills/desktop-apps",
         "./.claude/skills/fix",
         "./.claude/skills/game-design",
         "./.claude/skills/humanize",
