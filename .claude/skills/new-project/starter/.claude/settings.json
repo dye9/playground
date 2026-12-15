@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "dye9": { "source": { "source": "github", "repo": "dye9/playground" } }
+  },
+  "enabledPlugins": { "creative-toolkit@dye9": true }
+}

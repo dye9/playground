@@ -1,0 +1,31 @@
+{
+  "name": "dye9",
+  "owner": {
+    "name": "dye9"
+  },
+  "description": "dye9's creative toolkit: skills for websites, UI, brand visuals, games, video and sound.",
+  "plugins": [
+    {
+      "name": "creative-toolkit",
+      "source": "./",
+      "strict": false,
+      "description": "Skills for websites, UI/UX, brand and visual assets, games, video, sound, prompting and fixing bugs.",
+      "skills": [
+        "./.claude/skills/fix",
+        "./.claude/skills/game-design",
+        "./.claude/skills/humanize",
+        "./.claude/skills/image-prompt",
+        "./.claude/skills/line-art",
+        "./.claude/skills/new-project",
+        "./.claude/skills/qr-anamorph",
+        "./.claude/skills/sharpen",
+        "./.claude/skills/sound-design",
+        "./.claude/skills/threejs-ref",
+        "./.claude/skills/tool-scout",
+        "./.claude/skills/toolkit-audit",
+        "./.claude/skills/video",
+        "./.claude/skills/web-effects"
+      ]
+    }
+  ]
+}

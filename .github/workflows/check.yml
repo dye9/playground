@@ -1,0 +1,14 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skills, plugin manifest and paths
+        run: python3 scripts/check.py
+      - name: Shell scripts parse
+        run: for f in $(git ls-files '*.sh'); do bash -n "$f" || exit 1; done

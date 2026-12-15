@@ -10,7 +10,7 @@ never say how something sounds without them. Full guide (how to ask, reading ans
 listening loops, film kits): `reference/earshot-guide.md` (read only the section you need).
 
 ## Setup (once per container, first time sound is needed)
-`EARSHOT=$(bash .claude/skills/sound-design/scripts/setup.sh)` installs the pinned, reviewed v1.0.0 into
+`EARSHOT=$(bash ${CLAUDE_SKILL_DIR}/scripts/setup.sh)` installs the pinned, reviewed v1.0.0 into
 `~/.cache/earshot-venv` (base: makes sounds, no AI models). `--listen` adds the listening models (~2 GB, CPU):
 only when choosing between candidates or reviewing a mix. Never `pip install earshot` (PyPI name is another project).
 

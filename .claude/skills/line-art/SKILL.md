@@ -19,11 +19,11 @@ Good: hero/section illustrations, technical or architectural moods, generative b
 Not for: UI layout, icons (use an icon set), photoreal or filled/colored illustration.
 
 ## Run it
-All paths are relative to this skill's directory, `.claude/skills/line-art/`. The first run
+All paths are relative to this skill's directory, `${CLAUDE_SKILL_DIR}/`. The first run
 installs the tools into `~/.cache/line-art` in about a minute (Go ≥1.21 and Python ≥3.10 needed).
 
 ```bash
-bash .claude/skills/line-art/scripts/render.sh OUT.svg -preset city -seed 7 -w 1600 -h 900
+bash ${CLAUDE_SKILL_DIR}/scripts/render.sh OUT.svg -preset city -seed 7 -w 1600 -h 900
 ```
 
 | flag | meaning |

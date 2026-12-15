@@ -20,7 +20,7 @@ Never promise a text will "pass" detection; no method can.
    a real opinion where the original hedged.
 3. **Rewrite**, keeping every fact, name, number and the user's intent unchanged. Never invent facts,
    quotes, sources or personal experiences. Don't add fake typos or errors.
-4. **Check:** `python3 -I .claude/skills/humanize/scripts/tells.py file.txt` (or pipe text in). It counts tells
+4. **Check:** `python3 -I ${CLAUDE_SKILL_DIR}/scripts/tells.py file.txt` (or pipe text in). It counts tells
    offline with no model usage. Fix what it flags if it makes the text better; ignore false alarms (a
    word that fits is fine). Re-read once for rhythm out loud.
 5. **Return the rewrite**, plus a one-line note of what changed. Don't dump the checklist.
