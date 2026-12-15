@@ -42,3 +42,4 @@ companies over 3 people) and over the many "video skill" packs (one stack beats 
 - SFX: `sound-design` skill (earshot `make --set film`, `sfx`/`kit` for code-made films, loudness checks). Music: ACE-Step 1.5 on your own computer (bookmarked), or licensed tracks.
 - Reference clips: yt-dlp works on your own computer (Instagram is blocked in cloud sessions). Only for
   study or with rights to reuse.
+- Real footage on a timeline, or a layered project the user will adjust by hand: see the `desktop-apps` skill.
