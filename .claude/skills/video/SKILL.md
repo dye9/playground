@@ -1,7 +1,6 @@
 ---
 name: video
-description: Make or edit videos (promos, portfolio reels, game trailers, motion graphics, captions) with HTML compositions rendered to MP4 via HyperFrames, plus ffmpeg.
-disable-model-invocation: true
+description: Make or edit videos (promos, portfolio reels, game trailers, motion graphics, captions) as HTML rendered to MP4 with HyperFrames and ffmpeg. Use when the user wants a video made or edited.
 argument-hint: "[what to make: promo | reel | trailer | captions | edit <file>]"
 ---
 

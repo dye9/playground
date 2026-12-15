@@ -1,7 +1,6 @@
 ---
 name: game-design
-description: Solo-creative game design workflow, from idea to brief, engine choice, playable prototype, playtest, balance and scope check, across web, Godot, Unity and Unreal.
-disable-model-invocation: true
+description: Game design from idea to brief, engine choice, playable prototype, playtest, balance and scope check (web, Godot, Unity, Unreal). Use when the user wants to make, design or tune a game.
 argument-hint: "[idea | brief | engine | prototype | playtest | balance | scope] [notes]"
 ---
 
