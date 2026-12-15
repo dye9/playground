@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: "Make a task deeper, not bigger, then rewrite the prompt. Use only when the user says sharpen (\"sharpen this\", \"sharpen:\", /sharpen); never on its own."
+description: Make a task deeper, not bigger, then rewrite the prompt. Use only when the user says sharpen (sharpen this, sharpen:, /sharpen).
 ---
 
 I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:

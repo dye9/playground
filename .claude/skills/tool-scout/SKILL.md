@@ -23,7 +23,9 @@ Try these in order and stop as soon as you know the tool and the claim:
    - YouTube: `{"provider":"youtube-com","capability":"videos/video_transcript","options":{"url":"<url>"}}`.
    - These calls are free when nothing comes back. A no-speech result usually means a music-only
      video, so rely on the caption.
-3. **Visuals:** if the key info is only on screen, ask the user for a screenshot. Don't guess.
+3. **Visuals:** for an uploaded video, tile frames with ffmpeg (`fps=1/2,scale=480:-1,tile=3x3`); for burned-in
+   word-by-word captions, crop the caption band at `fps=5` and tile it. tiktok.com is blocked by the proxy, so ask
+   for the mp4 or a screenshot. Don't guess.
 State plainly what you got from the post (caption / transcript / screenshots) and what you couldn't access.
 
 **Token budget (same quality, less waste):** repo facts first via free `gh api -X GET search/repositories -f q="repo:owner/name"`
@@ -80,7 +82,7 @@ Then add one sentence of reasoning. No long essays.
 | C. Auto skill (short description, ≤40 words) | ~40–60 tokens | things Claude should proactively reach for |
 | D. Lazy tooling: install script inside the skill, runs on first use | 0 | CLIs, libraries, repos |
 | E. MCP server / plugin | tool schemas, sometimes always loaded | only for frequent use with no CLI/API alternative |
-| F. CLAUDE.md line | every turn | only universal, short rules; almost never |
+| F. CLAUDE.md line | every turn | only a preference or gotcha Claude can't see in the repo; keep the file short |
 
 Rules: keep descriptions tight and put details in the skill body or reference files, which only
 load on use. Pin versions. Never vendor a whole repo when a pinned install works. Test it once
