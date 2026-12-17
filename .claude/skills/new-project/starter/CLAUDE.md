@@ -13,5 +13,8 @@
 ## Gotchas
 <Only what Claude can't see by reading the code: decisions, traps, things corrected twice. Delete this line until there is one.>
 
+## Code
+Comments say why, only where the code can't. No comments that narrate a change or justify a quick fix: fix it properly, or leave a `TODO:` with the real cause.
+
 ## Workflow
 One task = one branch (`feat/…`, `fix/…`) = one PR with a preview link and proof. Squash-merge to `main`, which is always live.
