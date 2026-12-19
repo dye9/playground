@@ -15,7 +15,7 @@ Nothing else below applies.
 2. **Options.** If there's a real choice, give up to three fixes (change, files, risk). Ask if it's a taste or
    product call.
 3. **Apply** the smallest change that fixes the cause, not a band-aid guard where the symptom shows. Touch only
-   the files it needs. Mention the same bug elsewhere, but don't change it unasked.
+   the files it needs. Mention the same bug elsewhere, but don't change it unasked. No comment explaining the fix; the commit message does that.
 4. **Retest** what failed and nearby tests. If it still fails, undo that attempt and go back to 1.
 5. **Learn.** If this taught something reusable, add one line to `lessons.md`
    (`symptom → cause → what found it`). Keep the file under ~40 lines by merging and pruning.
