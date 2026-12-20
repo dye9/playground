@@ -32,6 +32,7 @@ defaults; guidelines to bend on purpose, not rules).
 **Generated images** (heroes, stickers, cutouts, parallax layers, edits): `reference/image-prompting.md`.
 **Inspiration:** for portfolio or personal sites, read `reference/portfolio-inspo.md` (teardowns of
 award-level playful portfolios: object-metaphor heroes, physical motion, textures, playful CTAs).
+**Taste:** the user's own likes and the reasons, `reference/taste.md`; read it when picking a look or motion.
 
 ## Rules for shipping
 - **One shader per view.** WebGL contexts are limited (~16) and each costs GPU/battery.
