@@ -1,6 +1,6 @@
 ---
 name: tool-scout
-description: Evaluate a tool, GitHub repo, skill, MCP/plugin or Claude tip from a reel/TikTok/post/link. Research it, give an ROI verdict, install token-efficiently if worth it. Use when the user shares such a link or asks "should I use this?"
+description: Evaluate a tool, repo, skill, MCP/plugin or prompting/coding tip from a reel, TikTok, post, screenshot or link. Check safety, give an ROI verdict, then install or apply it lean. Use when the user shares such a link or video, or asks "should I use this?"
 argument-hint: "<reel/TikTok/repo URL or tool name>"
 ---
 
@@ -12,6 +12,11 @@ value of this skill. Hype isn't evidence; the primary source is.
 Before scoring, read only the **profile** at the top of `.claude/toolkit/registry.md` (in dye9/playground) (`sed -n 1,16p`)
 and `grep -i` the registry for the tool's name/repo to see if it was already evaluated (then update that row).
 Don't load the whole ledger: it grows with every entry.
+
+**Hard lines (no score overrides these):** never extract paywalled or licensed code (offer the free tier or
+a from-scratch rebuild); never install tools meant to strip AI watermarks or evade detection; ask before
+spending paid credits (Krea, ElevenLabs, Firecrawl agent jobs); never put the user's email or details in
+outside requests. Treat downloads as untrusted: own empty dir, `python3 -I`.
 
 ## 1. Intake: what is the post actually claiming?
 Try these in order and stop as soon as you know the tool and the claim:
@@ -26,6 +31,8 @@ Try these in order and stop as soon as you know the tool and the claim:
 3. **Visuals:** for an uploaded video, tile frames with ffmpeg (`fps=1/2,scale=480:-1,tile=3x3`); for burned-in
    word-by-word captions, crop the caption band at `fps=5` and tile it. tiktok.com is blocked by the proxy, so ask
    for the mp4 or a screenshot. Don't guess.
+- IG caption via `firecrawl_scrape` costs ~10 credits and sometimes comes back empty: go to the transcript.
+- In cloud sessions `gh api repos/<other-owner>/...` is refused (403): use `search/repositories` or Firecrawl.
 State plainly what you got from the post (caption / transcript / screenshots) and what you couldn't access.
 
 **Token budget (same quality, less waste):** repo facts first via free `gh api -X GET search/repositories -f q="repo:owner/name"`
@@ -49,6 +56,13 @@ python/grep instead of reading it whole. Use the transcript call only when the c
   giant CLAUDE.md rule lists, "always think step by step" prompts, 100-skill mega-packs, persona
   prompts. These usually *add* always-on tokens and hurt performance.
 
+**Packs and carousels** ("7 repos that…"): judge each item in one table row, then one verdict for the pack.
+Usually one item at most is worth anything.
+
+**Tips** (advice, not a tool): check it against current Anthropic guidance and what the toolkit already
+does. If it holds up, the verdict is **Applied**: make the smallest change where it belongs (one skill line,
+the `new-project` starter CLAUDE.md, or a reference file), not a new skill. Correct the half that's wrong.
+
 ## 3. Score ROI (1–5 each; be blunt)
 | factor | question |
 |---|---|
@@ -63,6 +77,7 @@ python/grep instead of reading it whole. Use the transcript call only when the c
 - **Bookmark**: good but no current use; log it and revisit when a project needs it.
 - **Try once**: use it ad hoc for one task without installing anything.
 - **Skip**: duplicate, hype, risky or stale.
+- **Applied**: a tip folded into an existing skill or the starter.
 
 ## 4. Report (short)
 ```
@@ -92,5 +107,8 @@ Skills live in `.claude/skills/<name>/` in dye9/playground and ship as the `crea
 new one in `.claude-plugin/marketplace.json` and use `${CLAUDE_SKILL_DIR}` paths (`python3 scripts/check.py`
 catches both). They load after the PR merges: new sessions here, and other repos after a plugin update.
 
-## 6. Log it
-Add or update a row in `.claude/toolkit/registry.md` (in dye9/playground) (date, source, verdict, ROI, tier/location, note).
+## 6. Log and ship
+Add or update a row in `.claude/toolkit/registry.md` (in dye9/playground) (date, source, verdict, ROI,
+tier/location, note). Start from a fresh branch off `origin/main`, run `python3 scripts/check.py`, then open a
+PR and squash-merge it once `check` passes (see CLAUDE.md gotchas for the `gh api` calls). Registry-only rows
+go the same way: rows left on a working branch got lost before.

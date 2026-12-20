@@ -9,7 +9,7 @@ repo via `new-project`. The day-to-day loop is in `WORKFLOW.md`.
 - A reel, TikTok, post or screenshot of a tool means: run `tool-scout` (verdict, ROI /25, log it).
 - Changes go through a PR that you open and merge yourself, once the `check` CI run passes
   (`python3 scripts/check.py` runs the same check locally). Commit messages start with a type: `feat:`, `fix:`,
-  `docs:`, `chore:`. Registry-only notes: commit and push to the working branch, no PR.
+  `docs:`, `chore:`. Registry rows ride the same PR flow, so they reach `main`.
 - Skills must use `${CLAUDE_SKILL_DIR}` paths, not `.claude/skills/...`, so they also work as a plugin in other repos.
   Add a new skill to `.claude-plugin/marketplace.json` too; the check fails otherwise.
 - Ask before spending paid credits (Krea, ElevenLabs and other generations).
