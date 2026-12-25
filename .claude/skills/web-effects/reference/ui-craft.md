@@ -20,6 +20,7 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 - **Sentence case for labels and buttons** ("Save changes", not "Save Changes"). Title case reads louder and slower.
 - **Tabular figures in tables** (`font-variant-numeric: tabular-nums`) so digits line up.
 - **Button text ≈ 40–50% of button height** (44px button → 16–18px text). A rough ratio, not a formula.
+- **Size icons from the text, not in pixels.** Inline icons `width/height: 1.25em` (≈ the line's cap-to-descender height; `1em` for dense UI), stroke weight matched to the font weight, `gap: 0.4em`. Then they scale with the label. Hardcoded px icons are a tell of AI-made UI.
 
 ## Color
 - **Tinted neutrals, not pure grey.** The reel says "slightly blue"; better: tint toward the *brand* hue (warm
