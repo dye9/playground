@@ -86,6 +86,14 @@ From the @guhmp4 "day 3" reel (Apple's corner concentricity, iOS 26). Checked 20
   Use `RoundedRectangle(cornerRadius:style: .continuous)` for squircles.
 - Games/UI kits: same rule for nested panels, buttons in dialogs, and slots in inventories.
 
+## Avatars (no grey ghosts)
+Source: @designmotionhq reel (2026-12).
+- **No photo:** two initials on a color picked by hashing the name (same person, same color everywhere). Check initials-vs-fill contrast (4.5:1) on every palette color.
+- **Shape carries meaning:** circles for people, rounded squares for teams/orgs.
+- **Stacks:** overlap ~30% with a 2px ring in the surface color; after four faces show `+N`.
+- **Status dot:** ~25% of the avatar, bottom right, same 2px ring.
+- **Fixed sizes** (24/32/40/64px), initials at ~40% of the diameter. Always set `alt` or `aria-label` with the full name.
+
 ## When to bend them
 - Playful or experimental sites (see `portfolio-inspo.md`): centered poetic copy, image-based nav, or
   oversized type are valid if they are deliberate and still readable.
