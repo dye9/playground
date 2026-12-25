@@ -29,6 +29,7 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 - **One hue across a color's shade ramp.** Pro refinement: shift the hue a few degrees as shades darken
   (warmer or cooler) to avoid muddy darks. Use OKLCH for even steps.
 - **Dark mode: tone brand colors down** (less chroma, adjusted lightness). Full-saturation brand colors vibrate on dark.
+- **Muted text still passes contrast.** Captions and meta text need 4.5:1 too; the light-grey caption is the most common fail.
 
 ## Depth
 - **Layered small shadows beat one big blur:** e.g. `0 1px 2px rgb(0 0 0 / .06), 0 4px 8px rgb(0 0 0 / .06),
@@ -68,7 +69,7 @@ Use them as a final **polish pass** before shipping, not as a checklist that fla
 
 ## Conversion
 - **Landing-page primary CTA should feel unmistakably dominant:** size *and* contrast, isolation (space around it)
-  and position. Only one primary per view.
+  and position. Only one primary per view, and per card or dialog too: the second action goes secondary.
 
 ## Corners that look native (concentric + squircle)
 From the @guhmp4 "day 3" reel (Apple's corner concentricity, iOS 26). Checked 2026-12-02.
